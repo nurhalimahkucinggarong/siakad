@@ -1,0 +1,667 @@
+@extends('Layouts.app')
+
+@section('title', 'Input Nilai')
+
+@section('content')
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --indigo: #6366f1;
+            --indigo-d: #4338ca;
+            --indigo-l: #eef2ff;
+            --blue: #3b82f6;
+            --ink: #1e1b4b;
+            --ink-2: #4b5563;
+            --ink-3: #9ca3af;
+            --surface: #f0f4ff;
+            --white: #fff;
+            --border: #e0e7ff;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+        }
+
+        .page {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            background: var(--surface);
+            padding: 28px 24px 56px;
+        }
+
+        /* Header */
+        .eyebrow {
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--indigo);
+            margin-bottom: 4px;
+        }
+
+        .page-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--ink);
+            margin: 0 0 8px;
+        }
+
+        .title-bar {
+            width: 44px;
+            height: 4px;
+            background: linear-gradient(90deg, #6366f1, #3b82f6);
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        /* Info panel */
+        .info-panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 22px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, .05);
+        }
+
+        .info-chip {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .ic-label {
+            font-size: .62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--ink-3);
+        }
+
+        .ic-val {
+            font-size: .88rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .info-div {
+            width: 1px;
+            height: 30px;
+            background: var(--border);
+            flex-shrink: 0;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: .8rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: all .2s;
+            text-decoration: none;
+        }
+
+        .btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #3b82f6);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, .3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: var(--white);
+            color: var(--ink-2);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: #f9fafb;
+        }
+
+        .btn-back {
+            background: var(--white);
+            color: var(--indigo);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-back:hover {
+            background: var(--indigo-l);
+        }
+
+        /* Pertemuan selector */
+        .pem-sel-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 14px;
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--ink-2);
+        }
+
+        .pem-sel {
+            border: none;
+            outline: none;
+            font-family: inherit;
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--indigo);
+            background: transparent;
+            cursor: pointer;
+        }
+
+        /* Search */
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-wrap svg {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 14px;
+            height: 14px;
+            stroke: var(--ink-3);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .search-input {
+            padding: 8px 14px 8px 32px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: .8rem;
+            font-family: inherit;
+            background: #f9fafb;
+            outline: none;
+            width: 200px;
+            transition: border-color .2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--indigo);
+        }
+
+        /* Table */
+        .table-panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, .05);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nilai-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .nilai-table thead tr.head-main th {
+            background: linear-gradient(135deg, #1e1b4b, #312e81);
+            color: white;
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            padding: 13px 10px;
+            text-align: center;
+            border-right: 1px solid rgba(255, 255, 255, .1);
+            white-space: nowrap;
+        }
+
+        .nilai-table thead tr.head-main th.th-left {
+            text-align: left;
+            padding-left: 14px;
+        }
+
+        .nilai-table thead tr.head-main th.th-group {
+            border-bottom: 1px solid rgba(255, 255, 255, .15);
+        }
+
+        .nilai-table thead tr.head-sub th {
+            background: #eef2ff;
+            color: #3730a3;
+            font-size: .68rem;
+            font-weight: 800;
+            padding: 8px 10px;
+            text-align: center;
+            border-right: 1px solid var(--border);
+            border-bottom: 2px solid #c7d2fe;
+            white-space: nowrap;
+        }
+
+        .nilai-table tbody td {
+            padding: 0;
+            border-bottom: 1px solid #f3f4f6;
+            border-right: 1px solid #f3f4f6;
+            vertical-align: middle;
+            text-align: center;
+            font-size: .82rem;
+            color: var(--ink-2);
+        }
+
+        .nilai-table tbody td.td-pad {
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        .nilai-table tbody td.td-no {
+            padding: 10px 8px;
+            font-weight: 700;
+            color: var(--ink-3);
+            font-size: .76rem;
+        }
+
+        .nilai-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .nilai-table tbody tr:hover td {
+            background: #fafafe;
+        }
+
+        .nilai-input {
+            width: 100%;
+            padding: 10px 6px;
+            border: none;
+            outline: none;
+            font-size: .83rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            color: var(--ink);
+            background: transparent;
+            text-align: center;
+            transition: background .15s;
+        }
+
+        .nilai-input:focus {
+            background: #ede9fe;
+            color: var(--indigo-d);
+        }
+
+        .nilai-input::-webkit-inner-spin-button,
+        .nilai-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .td-rata {
+            font-weight: 700;
+            color: var(--indigo);
+            background: var(--indigo-l);
+            padding: 10px 8px !important;
+        }
+
+        .td-akhir {
+            font-weight: 800;
+            font-size: .88rem !important;
+            padding: 10px 8px !important;
+        }
+
+        .td-lulus {
+            color: #059669;
+            background: #d1fae5;
+        }
+
+        .td-cukup {
+            color: #b45309;
+            background: #fef3c7;
+        }
+
+        .td-kurang {
+            color: #dc2626;
+            background: #fee2e2;
+        }
+
+        .siswa-name {
+            font-weight: 600;
+            color: var(--ink);
+            font-size: .84rem;
+        }
+
+        .siswa-sub {
+            font-size: .7rem;
+            color: var(--ink-3);
+        }
+
+        /* Simpan bar */
+        .simpan-bar {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 20px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .simpan-info {
+            font-size: .78rem;
+            color: var(--ink-3);
+            line-height: 1.7;
+        }
+
+        .simpan-info strong {
+            color: var(--indigo);
+        }
+
+        /* Alert */
+        .alert-success {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: .82rem;
+            font-weight: 600;
+            color: #065f46;
+        }
+    </style>
+
+    <div class="page">
+
+        {{-- Header --}}
+        <div
+            style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:4px;">
+            <div>
+                <div class="eyebrow">Sistem Informasi Akademik</div>
+                <h1 class="page-title">Input Nilai</h1>
+                <div class="title-bar"></div>
+            </div>
+            <a href="{{ route('raport.guru.index') }}" class="btn btn-back" style="margin-top:8px;">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Kembali
+            </a>
+        </div>
+
+        @if (session('success'))
+            <div class="alert-success">
+                <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;" viewBox="0 0 24 24">
+                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {{ session('success') }}
+            </div>
+        @endif
+
+        {{-- Info panel --}}
+        <div class="info-panel">
+            <div class="info-chip">
+                <span class="ic-label">Kelas</span>
+                <span class="ic-val">{{ $pembelajaran->kelas->nama_kelas ?? '-' }}</span>
+            </div>
+            <div class="info-div"></div>
+            <div class="info-chip">
+                <span class="ic-label">Mata Pelajaran</span>
+                <span class="ic-val">{{ $pembelajaran->mataPelajaran->nama ?? '-' }}</span>
+            </div>
+            <div class="info-div"></div>
+            <div class="info-chip">
+                <span class="ic-label">Guru</span>
+                <span class="ic-val">{{ $pembelajaran->guru->nama ?? '-' }}</span>
+            </div>
+            <div class="info-div"></div>
+            <div class="info-chip">
+                <span class="ic-label">Semester</span>
+                <span class="ic-val">{{ ucfirst($semester) }}</span>
+            </div>
+            <div class="info-div"></div>
+            <div class="info-chip">
+                <span class="ic-label">Jumlah Siswa</span>
+                <span class="ic-val">{{ $siswas->count() }} siswa</span>
+            </div>
+        </div>
+
+        {{-- Toolbar --}}
+        <div class="toolbar">
+            {{-- Pertemuan selector --}}
+            <form method="GET" action="{{ route('raport.guru.input', $pembelajaran->id) }}" id="formPertemuan">
+                <div class="pem-sel-wrap">
+                    <svg style="width:14px;height:14px;stroke:var(--indigo);fill:none;stroke-width:2;" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
+                    Jumlah Pertemuan:
+                    <select class="pem-sel" name="pertemuan" onchange="document.getElementById('formPertemuan').submit()">
+                        @foreach ([3, 4, 5, 6, 8, 10, 12] as $p)
+                            <option value="{{ $p }}" {{ $jmlPertemuan == $p ? 'selected' : '' }}>
+                                {{ $p }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </form>
+
+
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="search-wrap">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="M21 21l-4.35-4.35" />
+                    </svg>
+                    <input type="text" class="search-input" placeholder="Cari nama siswa..."
+                        oninput="filterSiswa(this.value)">
+                </div>
+                <a href="{{ route('raport.guru.nilaiguru_pdf', ['id' => $pembelajaran->id, 'pertemuan' => $jmlPertemuan, 'semester' => $semester]) }}"
+                    target="_blank" class="btn"
+                    style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;
+                   box-shadow:0 4px 12px rgba(239,68,68,.35);gap:7px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                    Export PDF
+                </a>
+            </div>
+        </div>
+
+        {{-- Form nilai --}}
+        @if ($siswas->isEmpty())
+            <div class="table-panel" style="padding:56px 20px;text-align:center;color:var(--ink-3);">
+                <svg width="48" height="48" fill="none" stroke="#c7d2fe" viewBox="0 0 24 24" stroke-width="1.25"
+                    style="display:block;margin:0 auto 14px;">
+                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                </svg>
+                <p style="font-size:.84rem;">Kelas ini belum memiliki siswa.</p>
+            </div>
+        @else
+            <form method="POST" action="{{ route('raport.guru.simpan') }}">
+                @csrf
+                <input type="hidden" name="pembelajaran_id" value="{{ $pembelajaran->id }}">
+
+                <div class="table-panel">
+                    <div class="table-scroll">
+                        <table class="nilai-table">
+                            <thead>
+                                <tr class="head-main">
+                                    <th rowspan="2" style="min-width:36px;">No</th>
+                                    <th rowspan="2" class="th-left" style="min-width:100px;">NIS</th>
+                                    <th rowspan="2" class="th-left" style="min-width:180px;">Nama Siswa</th>
+                                    <th colspan="{{ $jmlPertemuan }}" class="th-group">Nilai Tugas / Pertemuan</th>
+                                    <th rowspan="2" style="min-width:100px;">Rata Tugas</th>
+                                    <th rowspan="2" style="min-width:80px;">UTS</th>
+                                    <th rowspan="2" style="min-width:80px;">PAS</th>
+                                    <th rowspan="2" style="min-width:90px;">Nilai Akhir</th>
+                                </tr>
+                                <tr class="head-sub">
+                                    @for ($p = 1; $p <= $jmlPertemuan; $p++)
+                                        <th style="min-width:65px;">P-{{ $p }}</th>
+                                    @endfor
+                                </tr>
+                            </thead>
+                            <tbody id="tabelBody">
+                                @foreach ($siswas as $i => $s)
+                                    @php
+                                        $n = $nilaiMap[$s->id] ?? null;
+                                        $pertemuan = $n ? $n->nilai_pertemuan ?? [] : [];
+                                        $vals = array_filter($pertemuan, fn($v) => $v !== null && $v !== '');
+                                        $rataP = count($vals) ? round(array_sum($vals) / count($vals), 1) : null;
+                                        $uts = $n ? $n->nilai_uts : null;
+                                        $pas = $n ? $n->nilai_pas : null;
+                                        $akhir =
+                                            $rataP !== null || $uts || $pas
+                                                ? round(($rataP ?? 0) * 0.4 + ($uts ?? 0) * 0.3 + ($pas ?? 0) * 0.3, 1)
+                                                : null;
+                                        $kelasA =
+                                            $akhir === null
+                                                ? ''
+                                                : ($akhir >= 75
+                                                    ? 'td-lulus'
+                                                    : ($akhir >= 60
+                                                        ? 'td-cukup'
+                                                        : 'td-kurang'));
+                                    @endphp
+                                    <tr class="siswa-row" data-nama="{{ strtolower($s->nama_lengkap) }}">
+                                        <td class="td-no">{{ $i + 1 }}</td>
+                                        <td class="td-pad"><span class="siswa-sub">{{ $s->niss }}</span></td>
+                                        <td class="td-pad">
+                                            <div class="siswa-name">{{ $s->nama_lengkap }}</div>
+                                        </td>
+                                        @for ($p = 1; $p <= $jmlPertemuan; $p++)
+                                            <td>
+                                                <input type="number" class="nilai-input pt-inp"
+                                                    name="nilai[{{ $s->id }}][pertemuan][{{ $p }}]"
+                                                    min="0" max="100" step="0.1"
+                                                    value="{{ $pertemuan[$p] ?? '' }}" placeholder="—"
+                                                    oninput="hitung({{ $i }})"
+                                                    data-row="{{ $i }}">
+                                            </td>
+                                        @endfor
+                                        <td class="td-rata" id="rata-{{ $i }}">{{ $rataP ?? '—' }}</td>
+                                        <td>
+                                            <input type="number" class="nilai-input uts-inp"
+                                                name="nilai[{{ $s->id }}][uts]" min="0" max="100"
+                                                step="0.1" value="{{ $uts ?? '' }}" placeholder="—"
+                                                oninput="hitung({{ $i }})" data-row="{{ $i }}">
+                                        </td>
+                                        <td>
+                                            <input type="number" class="nilai-input pas-inp"
+                                                name="nilai[{{ $s->id }}][pas]" min="0" max="100"
+                                                step="0.1" value="{{ $pas ?? '' }}" placeholder="—"
+                                                oninput="hitung({{ $i }})" data-row="{{ $i }}">
+                                        </td>
+                                        <td class="td-akhir {{ $kelasA }}" id="akhir-{{ $i }}">
+                                            {{ $akhir ?? '—' }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- Simpan bar --}}
+                <div class="simpan-bar">
+                    <div class="simpan-info">
+                        Formula: <strong>Tugas × 40%</strong> + <strong>UTS × 30%</strong> + <strong>PAS × 30%</strong>
+                        &nbsp;·&nbsp; KKM: <strong>75</strong> &nbsp;·&nbsp;
+                        <span style="color:#059669;font-weight:700;">■</span> Lulus (≥75) &nbsp;
+                        <span style="color:#b45309;font-weight:700;">■</span> Cukup (60–74) &nbsp;
+                        <span style="color:#dc2626;font-weight:700;">■</span> Kurang (&lt;60)
+                    </div>
+                    <div style="display:flex;gap:10px;">
+                        <button type="reset" class="btn btn-ghost">Reset</button>
+                        <button type="submit" class="btn btn-primary">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+                                <polyline points="17 21 17 13 7 13 7 21" />
+                                <polyline points="7 3 7 8 15 8" />
+                            </svg>
+                            Simpan Nilai
+                        </button>
+                    </div>
+                </div>
+            </form>
+        @endif
+
+    </div>
+
+    <script>
+        function hitung(row) {
+            const ptInputs = document.querySelectorAll(`.pt-inp[data-row="${row}"]`);
+            let sum = 0,
+                cnt = 0;
+            ptInputs.forEach(el => {
+                const v = parseFloat(el.value);
+                if (!isNaN(v)) {
+                    sum += v;
+                    cnt++;
+                }
+            });
+            const rata = cnt > 0 ? parseFloat((sum / cnt).toFixed(1)) : null;
+            document.getElementById(`rata-${row}`).textContent = rata !== null ? rata : '—';
+
+            const uts = parseFloat(document.querySelector(`.uts-inp[data-row="${row}"]`)?.value) || 0;
+            const pas = parseFloat(document.querySelector(`.pas-inp[data-row="${row}"]`)?.value) || 0;
+            const akhirEl = document.getElementById(`akhir-${row}`);
+
+            if (rata !== null || uts || pas) {
+                const akhir = parseFloat(((rata ?? 0) * 0.4 + uts * 0.3 + pas * 0.3).toFixed(1));
+                akhirEl.textContent = akhir;
+                akhirEl.className = 'td-akhir ' + (akhir >= 75 ? 'td-lulus' : akhir >= 60 ? 'td-cukup' : 'td-kurang');
+            } else {
+                akhirEl.textContent = '—';
+                akhirEl.className = 'td-akhir';
+            }
+        }
+
+        function filterSiswa(q) {
+            q = q.toLowerCase();
+            document.querySelectorAll('.siswa-row').forEach(r => {
+                r.style.display = r.dataset.nama.includes(q) ? '' : 'none';
+            });
+        }
+    </script>
+@endsection

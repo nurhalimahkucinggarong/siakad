@@ -1,0 +1,185 @@
+@extends('Layouts.app')
+
+@section('title', isset($pembelajaran) ? 'Edit Pembelajaran' : 'Tambah Pembelajaran')
+
+@section('content')
+    <style>
+        .input-field {
+            padding: 11px 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            width: 100%;
+            margin-top: 4px;
+            margin-bottom: 16px;
+            background: #f9fafb;
+            transition: border-color .2s, box-shadow .2s;
+            font-family: inherit;
+            color: #1e1b4b;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+            background: white;
+        }
+
+        .field-label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e40af;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dbeafe;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: linear-gradient(180deg, #3b82f6, #6366f1);
+            border-radius: 4px;
+        }
+    </style>
+
+    <div class="min-h-screen p-6 bg-gray-50">
+
+        {{-- Header --}}
+        <div class="mb-6 flex items-start justify-between flex-wrap gap-4">
+            <div>
+                <p class="text-sm font-semibold text-blue-500 uppercase tracking-widest mb-1">Sistem Informasi Akademik</p>
+                <h1 class="font-bold text-4xl text-gray-800">
+                    {{ isset($pembelajaran) ? 'Edit Pembelajaran' : 'Tambah Pembelajaran' }}
+                </h1>
+                <div class="w-16 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full mt-2"></div>
+            </div>
+            <a href="{{ route('pembelajaran.index') }}"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-600 text-sm font-semibold hover:bg-gray-50 transition mt-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Kembali
+            </a>
+        </div>
+
+        {{-- Error --}}
+        @if ($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-6">
+                <p class="font-bold text-sm mb-1">Terdapat kesalahan:</p>
+                <ul class="list-disc list-inside text-sm space-y-0.5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form
+            action="{{ isset($pembelajaran) ? route('pembelajaran.update', $pembelajaran->id) : route('pembelajaran.store') }}"
+            method="POST">
+            @csrf
+            @if (isset($pembelajaran))
+                @method('PUT')
+            @endif
+
+            <div class="section-card max-w-2xl">
+                <div class="section-title">Detail Pembelajaran</div>
+
+                {{-- Kelas --}}
+                <label class="field-label">Kelas <span class="text-red-500">*</span></label>
+                <select name="kelas_id" class="input-field" required>
+                    <option value="">— Pilih Kelas —</option>
+                    @foreach ($kelasList as $k)
+                        <option value="{{ $k->id }}"
+                            {{ old('kelas_id', $pembelajaran->kelas_id ?? '') == $k->id ? 'selected' : '' }}>
+                            {{ $k->nama_kelas }}
+                            @if ($k->jurusan)
+                                — {{ $k->jurusan }}
+                            @endif
+                        </option>
+                    @endforeach
+                </select>
+
+                {{-- Mata Pelajaran --}}
+                <label class="field-label">Mata Pelajaran <span class="text-red-500">*</span></label>
+                <select name="mata_pelajaran_id" class="input-field" required>
+                    <option value="">— Pilih Mata Pelajaran —</option>
+                    @foreach ($mapelList as $m)
+                        <option value="{{ $m->id }}"
+                            {{ old('mata_pelajaran_id', $pembelajaran->mata_pelajaran_id ?? '') == $m->id ? 'selected' : '' }}>
+                            {{ $m->nama }}
+                        </option>
+                    @endforeach
+                </select>
+
+                {{-- Guru --}}
+                <label class="field-label">Guru <span class="text-red-500">*</span></label>
+                <select name="guru_id" class="input-field" required>
+                    <option value="">— Pilih Guru —</option>
+                    @foreach ($guruList as $g)
+                        <option value="{{ $g->id }}"
+                            {{ old('guru_id', $pembelajaran->guru_id ?? '') == $g->id ? 'selected' : '' }}>
+                            {{ $g->nama }}
+                        </option>
+                    @endforeach
+                </select>
+
+                {{-- Semester --}}
+                <label class="field-label">Semester <span class="text-red-500">*</span></label>
+                <select name="semester" class="input-field" required>
+                    <option value="ganjil"
+                        {{ old('semester', $pembelajaran->semester ?? 'ganjil') == 'ganjil' ? 'selected' : '' }}>
+                        Ganjil
+                    </option>
+                    <option value="genap"
+                        {{ old('semester', $pembelajaran->semester ?? '') == 'genap' ? 'selected' : '' }}>
+                        Genap
+                    </option>
+                </select>
+
+                {{-- Tahun Ajaran --}}
+                <label class="field-label">Tahun Ajaran</label>
+                <input type="number" name="tahun_ajaran" class="input-field" placeholder="Contoh: 2025"
+                    value="{{ old('tahun_ajaran', $pembelajaran->tahun_ajaran ?? date('Y')) }}">
+            </div>
+
+            {{-- Submit --}}
+            <div class="max-w-2xl mb-8">
+                <button type="submit"
+                    class="w-full py-4 rounded-xl text-white font-bold text-lg
+                   bg-gradient-to-r from-blue-500 to-indigo-600
+                   hover:from-blue-600 hover:to-indigo-700
+                   shadow-lg hover:shadow-xl transition-all duration-200
+                   flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    {{ isset($pembelajaran) ? 'Update Pembelajaran' : 'Simpan Pembelajaran' }}
+                </button>
+            </div>
+        </form>
+    </div>
+@endsection
