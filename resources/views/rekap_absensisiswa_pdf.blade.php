@@ -125,7 +125,7 @@
             <tr>
                 <td class="label">Mata Pelajaran</td>
                 <td class="colon">:</td>
-                <td class="val">{{ $pembelajaran->mataPelajaran->nama ?? '-' }}</td>
+                <td class="val">{{ $pembelajaran->mataPelajaran->nama_mapel ?? '-' }}</td>
                 <td class="label-r">Tahun Pelajaran</td>
                 <td class="colon">:</td>
                 <td>{{ $tahunPelajaran ?? '2025 - 2026' }}</td>

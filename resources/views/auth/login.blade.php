@@ -44,25 +44,43 @@
             align-items: center;
             justify-content: center;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--surface);
             padding: 40px 20px;
             position: relative;
             overflow: hidden;
+
+            /* ── Background image ── */
+            background-image: url("{{ asset('images/baground_smk.jpg') }}");
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
         }
 
-        /* ── Decorative blobs ── */
+        /* ── Dark overlay atas gambar ── */
+        .login-page::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg,
+                    rgba(30, 27, 75, 0.72) 0%,
+                    rgba(67, 56, 202, 0.60) 40%,
+                    rgba(59, 130, 246, 0.50) 100%);
+            z-index: 0;
+        }
+
+        /* ── Decorative blobs (di atas overlay) ── */
         .blob {
             position: fixed;
             border-radius: 50%;
             filter: blur(80px);
             pointer-events: none;
-            z-index: 0;
+            z-index: 1;
         }
 
         .blob-1 {
             width: 480px;
             height: 480px;
-            background: rgba(99, 102, 241, .13);
+            background: rgba(99, 102, 241, .18);
             top: -140px;
             left: -140px;
         }
@@ -70,7 +88,7 @@
         .blob-2 {
             width: 360px;
             height: 360px;
-            background: rgba(59, 130, 246, .10);
+            background: rgba(59, 130, 246, .14);
             bottom: -100px;
             right: -80px;
         }
@@ -78,7 +96,7 @@
         .blob-3 {
             width: 200px;
             height: 200px;
-            background: rgba(139, 92, 246, .08);
+            background: rgba(139, 92, 246, .12);
             top: 50%;
             right: 25%;
         }
@@ -86,7 +104,7 @@
         /* ── Wrapper ── */
         .login-wrap {
             position: relative;
-            z-index: 1;
+            z-index: 2;
             width: 100%;
             max-width: 680px;
             animation: slideUp .6s cubic-bezier(.16, 1, .3, 1) both;
@@ -106,13 +124,15 @@
 
         /* ── Card ── */
         .login-card {
-            background: var(--white);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border-radius: 24px;
-            border: 1px solid var(--border);
+            border: 1px solid rgba(255, 255, 255, 0.6);
             box-shadow:
-                0 0 0 1px rgba(99, 102, 241, .05),
-                0 4px 16px rgba(99, 102, 241, .08),
-                0 24px 64px rgba(99, 102, 241, .10);
+                0 0 0 1px rgba(99, 102, 241, .08),
+                0 4px 16px rgba(0, 0, 0, .20),
+                0 24px 64px rgba(0, 0, 0, .25);
             overflow: hidden;
         }
 
@@ -153,7 +173,6 @@
             position: relative;
         }
 
-        /* decorative dot cluster */
         .school-header::after {
             content: '';
             position: absolute;
@@ -192,7 +211,6 @@
             object-fit: contain;
         }
 
-        /* glow ring */
         .school-logo-wrap::before {
             content: '';
             position: absolute;
@@ -281,7 +299,7 @@
             color: var(--success);
         }
 
-        /* ── Form grid — label kiri, input kanan ── */
+        /* ── Form grid ── */
         .form-grid {
             display: grid;
             grid-template-columns: 110px 1fr;
@@ -374,10 +392,6 @@
         }
 
         /* ── Action row ── */
-        .action-spacer {
-            /* empty grid cell */
-        }
-
         .action-col {
             display: flex;
             flex-direction: column;
@@ -539,8 +553,8 @@
         }
     </style>
 
-    {{-- Blobs --}}
     <div class="login-page">
+        {{-- Blobs --}}
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
         <div class="blob blob-3"></div>
@@ -671,10 +685,7 @@
                     </form>
 
                     {{-- Footer --}}
-                    <div class="login-footer">
-                        <span>&copy; {{ date('Y') }} SMKS AL-Muhajirin</span>
-                        <a href="#">Butuh bantuan?</a>
-                    </div>
+
 
                 </div>
             </div>

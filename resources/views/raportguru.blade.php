@@ -621,13 +621,22 @@
             <form method="GET" action="{{ route('raport.guru.index') }}">
                 <div class="filter-bar">
                     <span class="filter-label">Filter:</span>
-                    <select class="filter-sel" name="kelas_id">
-                        <option value="">Semua Kelas</option>
-                        @foreach ($kelasList as $k)
-                            <option value="{{ $k->id }}" {{ request('kelas_id') == $k->id ? 'selected' : '' }}>
-                                {{ $k->nama_kelas }}
-                            </option>
-                        @endforeach
+                    @if (count($kelasList) > 1)
+                        <select class="filter-sel" name="kelas_id">
+                            <option value="">Semua Kelas</option>
+                            @foreach ($kelasList as $k)
+                                <option value="{{ $k->id }}" {{ request('kelas_id') == $k->id ? 'selected' : '' }}>
+                                    {{ $k->nama_kelas }}
+                                </option>
+                            @endforeach
+                        </select>
+                    @else
+                        <span
+                            style="padding:8px 12px;background:#eef2ff;border-radius:10px;font-size:.8rem;font-weight:700;color:#4338ca;">
+                            {{ $kelasList->first()->nama_kelas ?? '' }}
+                        </span>
+                        <input type="hidden" name="kelas_id" value="{{ $kelasList->first()->id ?? '' }}">
+                    @endif
                     </select>
                     <select class="filter-sel" name="semester">
                         <option value="">Semua Semester</option>
@@ -711,7 +720,7 @@
                     <div class="acc-body {{ $loop->first ? 'open' : '' }}">
                         @foreach ($items as $p)
                             @php
-                                $namaMapel = $p->mataPelajaran->nama ?? '-';
+                                $namaMapel = $p->mataPelajaran->nama_mapel ?? '-';
                                 $inisial = strtoupper(substr($namaMapel, 0, 2));
                                 $jmlSiswa = \App\Models\Siswa::whereHas(
                                     'kelas',
@@ -736,13 +745,26 @@
                                     </span>
                                     <span class="badge badge-siswa">{{ $jmlSiswa }} Siswa</span>
                                 </div>
-                                <a href="{{ route('raport.guru.input', $p->id) }}" class="btn-input">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                    </svg>
-                                    Input Nilai
-                                </a>
+                                {{-- Di dalam pem-row, ganti btn-input --}}
+                                @if (!auth()->user()->hasRole('wali_murid'))
+                                    <a href="{{ route('raport.guru.input', $p->id) }}" class="btn-input">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg>
+                                        Input Nilai
+                                    </a>
+                                @else
+                                    <a href="{{ route('raport.guru.input', $p->id) }}" class="btn-input"
+                                        style="background: linear-gradient(135deg, #10b981, #34d399);">
+                                        <svg viewBox="0 0 24 24"
+                                            style="width:13px;height:13px;stroke:white;fill:none;stroke-width:2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                        Lihat Nilai
+                                    </a>
+                                @endif
                             </div>
                         @endforeach
                     </div>

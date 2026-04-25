@@ -3,11 +3,10 @@
 namespace App\Imports;
 
 use App\Models\Siswa;
+use App\Models\Kelas;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
-use Maatwebsite\Excel\Concerns\WithStartRow;
 
 class SiswaImport implements ToModel, WithHeadingRow, SkipsEmptyRows
 {
@@ -19,9 +18,16 @@ class SiswaImport implements ToModel, WithHeadingRow, SkipsEmptyRows
 
     public function model(array $row): ?Siswa
     {
-        // Lewati baris contoh / baris kosong
         if (empty($row['niss']) || empty($row['nama_lengkap'])) {
             return null;
+        }
+
+        // FIX: cari kelas_id dari di_kelas (nama kelas) yang diimport
+        $namaKelas = trim($row['di_kelas'] ?? '');
+        $kelasId   = null;
+        if ($namaKelas) {
+            $kelas   = Kelas::where('nama_kelas', $namaKelas)->first();
+            $kelasId = $kelas?->id;
         }
 
         return new Siswa([
@@ -54,7 +60,9 @@ class SiswaImport implements ToModel, WithHeadingRow, SkipsEmptyRows
             'lama_belajar'                 => trim($row['lama_belajar'] ?? ''),
             'dari_sekolah'                 => !empty($row['dari_sekolah']) ? trim($row['dari_sekolah']) : null,
             'alasan_pindah'                => !empty($row['alasan_pindah']) ? trim($row['alasan_pindah']) : null,
-            'di_kelas'                     => trim($row['di_kelas'] ?? ''),
+            // FIX: isi keduanya — di_kelas (string) dan kelas_id (foreign key)
+            'di_kelas'                     => $namaKelas ?: null,
+            'kelas_id'                     => $kelasId,
             'bidang_keahlian'              => trim($row['bidang_keahlian'] ?? ''),
             'program_keahlian'             => trim($row['program_keahlian'] ?? ''),
             'jurusan'                      => trim($row['jurusan'] ?? ''),

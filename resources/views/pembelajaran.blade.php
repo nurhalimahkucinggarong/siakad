@@ -10,8 +10,6 @@
         *::before,
         *::after {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         :root {
@@ -37,9 +35,9 @@
         }
 
         /* ── Page ── */
-        .page {
+        .pl-page {
             min-height: 100vh;
-            padding: 28px 28px 56px;
+            padding: 28px;
         }
 
         /* ── Header ── */
@@ -74,7 +72,7 @@
         /* ── Stat cards ── */
         .stat-row {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 14px;
             margin-bottom: 24px;
         }
@@ -198,7 +196,7 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 12px;
-            padding: 16px 22px;
+            padding: 14px 20px;
             border-bottom: 1px solid #f3f4f6;
         }
 
@@ -239,6 +237,7 @@
             border-color: var(--indigo);
         }
 
+        /* ── Buttons ── */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -369,6 +368,7 @@
             background: #f9fafb;
         }
 
+        /* ── Badges ── */
         .badge {
             display: inline-flex;
             align-items: center;
@@ -440,6 +440,14 @@
 
         .action-del {
             color: var(--red);
+        }
+
+        .action-del-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            font-family: inherit;
         }
 
         /* ── Table footer ── */
@@ -547,7 +555,7 @@
             gap: 10px;
         }
 
-        /* ── Filter row dalam modal ── */
+        /* ── Filter row in modal ── */
         .filter-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -589,7 +597,7 @@
             box-shadow: 0 0 0 3px rgba(99, 102, 241, .1);
         }
 
-        /* ── Stat chips ── */
+        /* ── Chips ── */
         .chip-row {
             display: flex;
             gap: 10px;
@@ -802,67 +810,9 @@
             transform: translateY(-1px);
             box-shadow: 0 6px 18px rgba(16, 185, 129, .4);
         }
-
-        /* ── Form tambah mapel baru ── */
-        .hidden-form {
-            display: none !important;
-        }
-
-        .form-mapel-baru {
-            background: #f8faff;
-            border: 1.5px solid var(--border);
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-
-        .form-mapel-baru-title {
-            font-size: .8rem;
-            font-weight: 800;
-            color: var(--ink);
-            margin-bottom: 12px;
-        }
-
-        .form-mapel-baru-inner {
-            display: flex;
-            gap: 10px;
-            align-items: flex-end;
-        }
-
-        .form-mapel-baru-inner>div {
-            flex: 1;
-        }
-
-        .form-mapel-baru-inner label {
-            font-size: .72rem;
-            font-weight: 700;
-            color: var(--ink-3);
-            letter-spacing: .06em;
-            text-transform: uppercase;
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .form-mapel-baru-inner input {
-            width: 100%;
-            padding: 9px 12px;
-            border: 1.5px solid var(--border);
-            border-radius: 9px;
-            font-size: .82rem;
-            font-family: inherit;
-            color: var(--ink);
-            background: white;
-            outline: none;
-            transition: border-color .2s;
-        }
-
-        .form-mapel-baru-inner input:focus {
-            border-color: var(--indigo);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, .1);
-        }
     </style>
 
-    <div class="page">
+    <div class="pl-page">
 
         {{-- Header --}}
         <div class="page-header">
@@ -922,26 +872,37 @@
 
             {{-- Toolbar --}}
             <div class="toolbar">
-                <form method="GET" action="{{ route('pembelajaran.index') }}" id="filterForm" style="display:contents;">
-                    <div class="toolbar-left">
-                        <span class="toolbar-title">Daftar Pembelajaran</span>
-                        <select class="filter-select" name="kelas"
-                            onchange="document.getElementById('filterForm').submit()">
-                            <option value="">Semua Kelas</option>
-                            @foreach ($kelasList ?? [] as $kelas)
-                                <option value="{{ $kelas->id }}" {{ request('kelas') == $kelas->id ? 'selected' : '' }}>
-                                    {{ $kelas->nama_kelas }}
-                                </option>
-                            @endforeach
-                        </select>
+                <div class="toolbar-left">
+                    <span class="toolbar-title">Daftar Pembelajaran</span>
+
+                    <form method="GET" action="{{ route('pembelajaran.index') }}" id="filterForm"
+                        style="display:contents;">
+                        @if (count($kelasList) > 1)
+                            <select class="filter-select" name="kelas"
+                                onchange="document.getElementById('filterForm').submit()">
+                                <option value="">Semua Kelas</option>
+                                @foreach ($kelasList ?? [] as $kelas)
+                                    <option value="{{ $kelas->id }}"
+                                        {{ request('kelas') == $kelas->id ? 'selected' : '' }}>
+                                        {{ $kelas->nama_kelas }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        @else
+                            <span
+                                style="padding:8px 12px;background:#eef2ff;border-radius:10px;font-size:.8rem;font-weight:700;color:#4338ca;">
+                                {{ $kelasList->first()->nama_kelas ?? '' }}
+                            </span>
+                        @endif
+
                         <select class="filter-select" name="semester"
                             onchange="document.getElementById('filterForm').submit()">
                             <option value="">Semua Semester</option>
                             <option value="ganjil" {{ request('semester') === 'ganjil' ? 'selected' : '' }}>Ganjil</option>
                             <option value="genap" {{ request('semester') === 'genap' ? 'selected' : '' }}>Genap</option>
                         </select>
-                    </div>
-                </form>
+                    </form>
+                </div>
 
                 <div class="toolbar-right">
                     <div class="search-wrap">
@@ -949,20 +910,22 @@
                             <circle cx="11" cy="11" r="8" />
                             <path d="M21 21l-4.35-4.35" />
                         </svg>
-                        <input type="text" class="search-input" placeholder="Cari mapel atau guru..." id="searchInput">
+                        <input type="text" class="search-input" placeholder="Cari mapel atau guru…" id="searchInput">
                     </div>
-                    <button class="btn btn-primary" onclick="document.getElementById('modalBulk').classList.add('show')">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                        </svg>
-                        Isi Semua Mapel
-                    </button>
-                    <a href="{{ route('pembelajaran.create') }}" class="btn btn-success">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M12 4v16m8-8H4" />
-                        </svg>
-                        Tambah
-                    </a>
+                    @hasanyrole('admin|wali_kelas')
+                        <a href="{{ route('pembelajaran.create') }}" class="btn btn-success">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 4v16m8-8H4" />
+                            </svg>
+                            Tambah Mata Pelajaran
+                        </a>
+                        <button class="btn btn-primary" onclick="document.getElementById('modalBulk').classList.add('show')">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                            </svg>
+                            Isi Semua Mapel
+                        </button>
+                    @endhasanyrole
                 </div>
             </div>
 
@@ -973,19 +936,25 @@
                         <tr>
                             <th>No</th>
                             <th>Kelas</th>
+                            <th>Kode Mapel</th>
                             <th>Mata Pelajaran</th>
                             <th>Guru Pengampu</th>
                             <th>Semester</th>
                             <th>Tahun Ajaran</th>
-                            <th>Aksi</th>
+                            @hasanyrole('admin|wali_kelas')
+                                <th>Aksi</th>
+                            @endhasanyrole
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($pembelajaran ?? [] as $index => $item)
+                        @forelse ($pembelajaran ?? [] as $item)
                             <tr>
                                 <td style="font-weight:700;color:var(--ink-3);">{{ $loop->iteration }}</td>
                                 <td><span class="badge badge-kelas">{{ $item->kelas->nama_kelas ?? '-' }}</span></td>
-                                <td class="cell-mapel">{{ $item->mataPelajaran->nama ?? '-' }}</td>
+                                <td style="font-size:.78rem;color:var(--indigo);font-weight:700;">
+                                    {{ $item->mataPelajaran->kode ?? '-' }}
+                                <td class="cell-mapel">{{ $item->mataPelajaran->nama_mapel ?? '-' }}</td>
+                                
                                 <td>
                                     <div class="cell-guru">
                                         <div class="guru-avatar">{{ strtoupper(substr($item->guru->nama ?? '?', 0, 1)) }}
@@ -999,34 +968,35 @@
                                     </span>
                                 </td>
                                 <td style="color:var(--ink-3);font-size:.78rem;">{{ $item->tahun_ajaran }}</td>
-                                <td>
-                                    <div style="display:flex;gap:12px;">
-                                        <a href="{{ route('pembelajaran.edit', $item->id) }}"
-                                            class="action-link action-edit">
-                                            <svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;"
-                                                viewBox="0 0 24 24">
-                                                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                                                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                            </svg>
-                                            Edit
-                                        </a>
-                                        <form action="{{ route('pembelajaran.destroy', $item->id) }}" method="POST"
-                                            style="display:inline;"
-                                            onsubmit="return confirm('Hapus data pembelajaran ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="action-link action-del"
-                                                style="background:none;border:none;padding:0;cursor:pointer;">
+                                @hasanyrole('admin|wali_kelas')
+                                    <td>
+                                        <div style="display:flex;gap:12px;align-items:center;">
+                                            <a href="{{ route('pembelajaran.edit', $item->id) }}"
+                                                class="action-link action-edit">
                                                 <svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;"
                                                     viewBox="0 0 24 24">
-                                                    <polyline points="3 6 5 6 21 6" />
-                                                    <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                                                 </svg>
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('pembelajaran.destroy', $item->id) }}" method="POST"
+                                                style="display:inline;"
+                                                onsubmit="return confirm('Hapus data pembelajaran ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="action-link action-del action-del-btn">
+                                                    <svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;"
+                                                        viewBox="0 0 24 24">
+                                                        <polyline points="3 6 5 6 21 6" />
+                                                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                                    </svg>
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                @endhasanyrole
                             </tr>
                         @empty
                             <tr>
@@ -1041,16 +1011,20 @@
 
             <div class="table-footer">
                 <span>Total
-                    {{ $pembelajaran instanceof \Illuminate\Pagination\LengthAwarePaginator ? $pembelajaran->total() : $pembelajaran->count() ?? 0 }}
-                    pembelajaran terdaftar</span>
-                <span>Semester {{ request('semester', 'Semua') }} {{ date('Y') }}</span>
+                    {{ $pembelajaran instanceof \Illuminate\Pagination\LengthAwarePaginator
+                        ? $pembelajaran->total()
+                        : $pembelajaran->count() ?? 0 }}
+                    pembelajaran terdaftar
+                </span>
+                <span>Semester {{ request('semester', 'Semua') }} · {{ date('Y') }}</span>
             </div>
         </div>
     </div>
 
     {{-- ══ MODAL ISI SEMUA MAPEL ══ --}}
-    <div id="modalBulk" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('show')">
+    <div id="modalBulk" class="modal-overlay" onclick="if(event.target===this) this.classList.remove('show')">
         <div class="modal-box">
+
             <div class="modal-header">
                 <div>
                     <div class="modal-title">Isi Semua Mata Pelajaran</div>
@@ -1086,37 +1060,7 @@
                     </div>
                 </div>
 
-                {{-- ══ TOMBOL + FORM TAMBAH MAPEL BARU ══ --}}
-                <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
-                    <button class="btn btn-primary" style="font-size:.75rem;padding:7px 14px;"
-                        onclick="document.getElementById('formMapelBaru').classList.toggle('hidden-form')">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M12 4v16m8-8H4" />
-                        </svg>
-                        Tambah Mapel Baru
-                    </button>
-                </div>
-
-                <div id="formMapelBaru" class="form-mapel-baru hidden-form">
-                    <div class="form-mapel-baru-title">✏️ Tambah Mata Pelajaran Baru</div>
-                    <div class="form-mapel-baru-inner">
-                        <div>
-                            <label>Nama Mata Pelajaran *</label>
-                            <input type="text" id="new_mapel_nama" placeholder="cth: Matematika Wajib">
-                        </div>
-                        <button class="btn-cancel" style="font-size:.76rem;padding:8px 14px;flex-shrink:0;"
-                            onclick="document.getElementById('formMapelBaru').classList.add('hidden-form')">
-                            Batal
-                        </button>
-                        <button class="btn-save" style="font-size:.76rem;padding:9px 16px;flex-shrink:0;"
-                            onclick="simpanMapelBaru()">
-                            Simpan
-                        </button>
-                    </div>
-                </div>
-                {{-- ══ END FORM TAMBAH MAPEL BARU ══ --}}
-
-                {{-- Chip stats --}}
+                {{-- Chips --}}
                 <div class="chip-row" id="chipRow" style="display:none;">
                     <span class="chip chip-total">
                         <svg style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;"
@@ -1136,7 +1080,7 @@
                     <span class="chip chip-empty">○ <span id="chipEmpty">0</span> Belum</span>
                 </div>
 
-                {{-- Accordion content (diisi via JS) --}}
+                {{-- Accordion (diisi JS) --}}
                 <div id="accordionContent"></div>
 
                 {{-- Placeholder --}}
@@ -1152,17 +1096,19 @@
             <div class="modal-footer">
                 <button class="btn-cancel"
                     onclick="document.getElementById('modalBulk').classList.remove('show')">Batal</button>
-                <button class="btn-save" id="btnSave" style="display:none;" onclick="simpanBulk()">Simpan
-                    Semua</button>
+                <button class="btn-save" id="btnSave" style="display:none;" onclick="simpanBulk()">
+                    Simpan Semua
+                </button>
             </div>
         </div>
     </div>
 
     <script>
-        // Data dari Laravel (dipass via controller)
         const guruData = @json($guruList ?? []);
         const kelasData = @json($kelasByTingkat ?? []);
         const mapelData = @json($mapelList ?? []);
+
+        let excludedMapelIds = new Set();
 
         function loadKelas(tingkat) {
             const ph = document.getElementById('placeholder');
@@ -1183,61 +1129,85 @@
             btn.style.display = 'inline-block';
 
             const kelas = kelasData[tingkat] || [];
+            const visibleMapel = mapelData.filter(m => !excludedMapelIds.has(m.id));
+
             document.getElementById('chipKelas').textContent = kelas.length + ' Kelas';
-            document.getElementById('chipMapel').textContent = mapelData.length + ' Mapel';
-            document.getElementById('chipEmpty').textContent = kelas.length * mapelData.length;
+            document.getElementById('chipMapel').textContent = visibleMapel.length + ' Mapel';
+            document.getElementById('chipEmpty').textContent = kelas.length * visibleMapel.length;
             document.getElementById('chipFilled').textContent = '0';
 
-            const guruOpts = ['<option value="">— Pilih Guru —</option>',
-                ...guruData.map(g => `<option value="${g.id}">${g.nama}</option>`)
-            ].join('');
+            const guruOpts = '<option value="">— Pilih Guru —</option>' +
+                guruData.map(g => `<option value="${g.id}">${g.nama}</option>`).join('');
 
             let html = '';
-            kelas.forEach((k, ki) => {
+
+            kelas.forEach(function(k, ki) {
+                let mapelRows = '';
+                let lastKelompok = null;
+
+                mapelData.forEach(function(m) {
+                    const kelompok = m.kelompok || 'Lainnya';
+
+                    if (kelompok !== lastKelompok) {
+                        lastKelompok = kelompok;
+                        mapelRows += `<div style="padding:7px 16px 4px;font-size:.65rem;font-weight:800;
+                        letter-spacing:.1em;text-transform:uppercase;color:#6366f1;
+                        background:#f5f3ff;border-top:1px solid #ede9fe;">${kelompok}</div>`;
+                    }
+
+                    const hidden = excludedMapelIds.has(m.id) ? 'display:none;' : '';
+                    const namaM = m.nama_mapel || m.nama || '';
+                    const namaSafe = namaM.replace(/'/g, "\\'");
+
+                    mapelRows += `
+                    <div class="mapel-row" id="mapel-row-${k.id}-${m.id}" style="${hidden}">
+                        <span class="mapel-dot"></span>
+                        <span class="mapel-name">${namaM}</span>
+                        <select class="guru-sel bulk-sel"
+                            data-kelas-id="${k.id}"
+                            data-mapel-id="${m.id}"
+                            onchange="updateChips(); this.classList.toggle('picked', this.value !== '')">
+                            ${guruOpts}
+                        </select>
+                        <button onclick="hapusMapel(${m.id}, '${namaSafe}')"
+                            style="flex-shrink:0;width:28px;height:28px;border:none;background:#fee2e2;
+                                   color:#ef4444;border-radius:7px;cursor:pointer;display:flex;
+                                   align-items:center;justify-content:center;transition:background .15s;"
+                            onmouseover="this.style.background='#fecaca'"
+                            onmouseout="this.style.background='#fee2e2'"
+                            title="Sembunyikan mapel ini">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M17 3a2.828 2.828 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                            </svg>
+                        </button>
+                    </div>`;
+                });
+
+                const isFirst = ki === 0;
+
                 html += `
                 <div class="kelas-card">
-                  <div class="kelas-head ${ki === 0 ? 'open' : ''}" onclick="toggleAcc(this)">
-                    <div class="kelas-name">
-                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px;stroke-width:2;">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
-                      </svg>
-                      ${k.nama_kelas} <span style="font-weight:500;opacity:.75;">— ${k.jurusan ?? ''}</span>
+                    <div class="kelas-head ${isFirst ? 'open' : ''}" onclick="toggleAcc(this)">
+                        <div class="kelas-name">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                style="width:14px;height:14px;stroke-width:2;">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                            </svg>
+                            ${k.nama_kelas}
+                            <span style="font-weight:500;opacity:.75;"> — ${k.jurusan || ''}</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="kelas-ct">${visibleMapel.length} mapel</span>
+                            <svg class="kelas-chevron" viewBox="0 0 24 24"
+                                ${isFirst ? 'style="transform:rotate(180deg);stroke:white"' : ''}>
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
                     </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <span class="kelas-ct">${mapelData.length} mapel</span>
-                      <svg class="kelas-chevron" viewBox="0 0 24 24"
-                        style="${ki === 0 ? 'transform:rotate(180deg);stroke:white' : ''}">
-                        <polyline points="6 9 12 15 18 9"/>
-                      </svg>
+                    <div class="kelas-body ${isFirst ? 'open' : ''}">
+                        ${mapelRows}
                     </div>
-                  </div>
-                  <div class="kelas-body ${ki === 0 ? 'open' : ''}">
-                    ${mapelData.map(m => `
-                                <div class="mapel-row" id="mapel-row-${m.id}">
-                                    <span class="mapel-dot"></span>
-                                    <span class="mapel-name">${m.nama_mapel ?? m.nama}</span>
-                                    <select class="guru-sel bulk-sel"
-                                    data-kelas-id="${k.id}"
-                                    data-mapel-id="${m.id}"
-                                    onchange="updateChips();this.classList.toggle('picked',this.value!='')">
-                                    ${guruOpts}
-                                    </select>
-                                    <button onclick="hapusMapel(${m.id}, '${m.nama_mapel ?? m.nama}')"
-                                    style="flex-shrink:0;width:28px;height:28px;border:none;background:#fee2e2;
-                                    color:#ef4444;border-radius:7px;cursor:pointer;display:flex;align-items:center;
-                                    justify-content:center;transition:background .15s;"
-                                    onmouseover="this.style.background='#fecaca'"
-                                    onmouseout="this.style.background='#fee2e2'"
-                                    title="Hapus mapel ini">
-                                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                        <polyline points="3 6 5 6 21 6"/>
-                                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                                        <path d="M10 11v6M14 11v6"/>
-                                    </svg>
-                                    </button>
-                                </div>`).join('')}
-                  </div>
                 </div>`;
             });
 
@@ -1260,8 +1230,9 @@
         }
 
         function updateChips() {
-            const sels = document.querySelectorAll('.bulk-sel');
-            const filled = [...sels].filter(s => s.value).length;
+            const sels = [...document.querySelectorAll('.bulk-sel')]
+                .filter(s => s.closest('.mapel-row').style.display !== 'none');
+            const filled = sels.filter(s => s.value).length;
             document.getElementById('chipFilled').textContent = filled;
             document.getElementById('chipEmpty').textContent = sels.length - filled;
         }
@@ -1306,81 +1277,19 @@
                 .catch(() => alert('Terjadi kesalahan. Coba lagi.'));
         }
 
-        function simpanMapelBaru() {
-            const nama = document.getElementById('new_mapel_nama').value.trim();
-
-            if (!nama) {
-                alert('Nama mata pelajaran wajib diisi.');
-                return;
-            }
-
-            fetch('{{ route('mapel.store') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        nama
-                    }),
-                })
-                .then(r => {
-                    return r.text().then(text => {
-                        if (!r.ok) {
-                            throw new Error('Status ' + r.status + ': ' + text.substring(0, 300));
-                        }
-                        try {
-                            return JSON.parse(text);
-                        } catch (e) {
-                            throw new Error('Response bukan JSON: ' + text.substring(0, 300));
-                        }
-                    });
-                })
-                .then(res => {
-                    if (res.success) {
-                        document.getElementById('formMapelBaru').classList.add('hidden-form');
-                        document.getElementById('new_mapel_nama').value = '';
-                        mapelData.push(res.mapel);
-                        const tingkatAktif = document.getElementById('bulk_tingkat').value;
-                        if (tingkatAktif) loadKelas(tingkatAktif);
-                        alert(`✅ "${res.mapel.nama}" berhasil ditambahkan!`);
-                    } else {
-                        alert(res.message ?? 'Gagal menyimpan.');
-                    }
-                })
-                .catch(err => alert('Error detail: ' + err.message));
-        }
-
         function hapusMapel(id, nama) {
-            if (!confirm(`Hapus mata pelajaran "${nama}"?\nData pembelajaran terkait juga akan terpengaruh.`)) return;
+            if (!confirm(`Sembunyikan "${nama}" dari semua kelas di tingkat ini?\nMapel tetap tersimpan di database.`))
+                return;
 
-            fetch(`/mapel/${id}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json',
-                    },
-                })
-                .then(r => r.json())
-                .then(res => {
-                    if (res.success) {
-                        // Hapus dari mapelData
-                        const idx = mapelData.findIndex(m => m.id == id);
-                        if (idx !== -1) mapelData.splice(idx, 1);
+            excludedMapelIds.add(id);
 
-                        // Refresh accordion
-                        const tingkatAktif = document.getElementById('bulk_tingkat').value;
-                        if (tingkatAktif) loadKelas(tingkatAktif);
+            document.querySelectorAll(`[data-mapel-id="${id}"]`).forEach(el => {
+                el.closest('.mapel-row').style.display = 'none';
+            });
 
-                        alert(`✅ "${nama}" berhasil dihapus.`);
-                    } else {
-                        alert(res.message ?? 'Gagal menghapus.');
-                    }
-                })
-                .catch(() => alert('Terjadi kesalahan. Coba lagi.'));
+            updateChips();
         }
-        // Live search
+
         document.getElementById('searchInput').addEventListener('input', function() {
             const q = this.value.toLowerCase();
             document.querySelectorAll('tbody tr').forEach(tr => {
@@ -1388,4 +1297,5 @@
             });
         });
     </script>
+
 @endsection

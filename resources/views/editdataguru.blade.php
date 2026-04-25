@@ -145,20 +145,17 @@
                         <div class="inp-grid">
                             <div class="inp-group">
                                 <label class="inp-label">Kode Guru <span class="text-red-500">*</span></label>
-                                <input type="text" name="kode" class="inp" value="{{ old('kode', $guru->kode) }}"
-                                    required>
+                                <input type="text" name="kode" class="inp" value="{{ old('kode', $guru->kode) }}" required>
                             </div>
                             <div class="inp-group">
                                 <label class="inp-label">NPYP <span class="text-red-500">*</span></label>
-                                <input type="text" name="npyp" class="inp" value="{{ old('npyp', $guru->npyp) }}"
-                                    required>
+                                <input type="text" name="npyp" class="inp" value="{{ old('npyp', $guru->npyp) }}" required>
                             </div>
                         </div>
 
                         <div class="inp-group">
                             <label class="inp-label">Nama Lengkap <span class="text-red-500">*</span></label>
-                            <input type="text" name="nama" class="inp" value="{{ old('nama', $guru->nama) }}"
-                                required>
+                            <input type="text" name="nama" class="inp" value="{{ old('nama', $guru->nama) }}" required>
                         </div>
 
                         <div class="inp-grid">
@@ -186,9 +183,50 @@
                             </div>
                         </div>
 
+                        <div class="inp-grid">
+                            <div class="inp-group">
+                                <label class="inp-label">Tempat Lahir</label>
+                                <input type="text" name="tempat_lahir" class="inp"
+                                    value="{{ old('tempat_lahir', $guru->tempat_lahir) }}"
+                                    placeholder="Masukkan tempat lahir">
+                            </div>
+                            <div class="inp-group">
+                                <label class="inp-label">Tanggal Lahir</label>
+                                <input type="date" name="tanggal_lahir" class="inp"
+                                    value="{{ old('tanggal_lahir', $guru->tanggal_lahir ? \Carbon\Carbon::parse($guru->tanggal_lahir)->format('Y-m-d') : '') }}">
+                            </div>
+                        </div>
+
+                        <div class="inp-grid">
+                            <div class="inp-group">
+                                <label class="inp-label">Pendidikan</label>
+                                <select name="pendidikan" class="inp">
+                                    <option value="">Pilih Pendidikan</option>
+                                    @foreach (['SMA', 'SMK', 'MA', 'MTs', 'D3', 'S1', 'S2', 'S3'] as $pend)
+                                        <option value="{{ $pend }}"
+                                            {{ old('pendidikan', $guru->pendidikan) == $pend ? 'selected' : '' }}>
+                                            {{ $pend }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="inp-group">
+                                <label class="inp-label">Tanggal Mulai Kerja</label>
+                                <input type="date" name="tanggal_mulai_kerja" class="inp"
+                                    value="{{ old('tanggal_mulai_kerja', $guru->tanggal_mulai_kerja ? \Carbon\Carbon::parse($guru->tanggal_mulai_kerja)->format('Y-m-d') : '') }}">
+                            </div>
+                        </div>
+
                         <div class="inp-group">
                             <label class="inp-label">Alamat <span class="text-red-500">*</span></label>
                             <textarea name="alamat" class="inp" rows="3" required>{{ old('alamat', $guru->alamat) }}</textarea>
+                        </div>
+
+                        <div class="inp-group">
+                            <label class="inp-label">Keterangan</label>
+                            <input type="text" name="keterangan" class="inp"
+                                value="{{ old('keterangan', $guru->keterangan) }}"
+                                placeholder="Contoh: Tata Usaha, Operator Sekolah, dll">
                         </div>
                     </div>
 
@@ -209,11 +247,6 @@
                             </div>
                         </div>
 
-                        <div class="inp-group">
-                            <label class="inp-label">Password Baru <span class="text-gray-400 font-normal">(kosongkan jika
-                                    tidak diubah)</span></label>
-                            <input type="password" name="password" class="inp" placeholder="••••••••">
-                        </div>
                     </div>
 
                 </div>
@@ -234,8 +267,8 @@
                             @foreach ($mapelList as $m)
                                 <label class="mapel-checkbox">
                                     <input type="checkbox" name="mapel_ids[]" value="{{ $m->id }}"
-                                        {{ $guru->mataPelajarans->contains($m->id) || in_array($m->id, old('mapel_ids', [])) ? 'checked' : '' }}>
-                                    {{ $m->nama }}
+                                        {{ $guru->mataPelajaran->contains($m->id) || in_array($m->id, old('mapel_ids', [])) ? 'checked' : '' }}>
+                                    {{ $m->nama_mapel }}
                                 </label>
                             @endforeach
                         </div>

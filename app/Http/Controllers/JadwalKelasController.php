@@ -50,7 +50,7 @@ class JadwalKelasController extends Controller
             ->get()
             ->groupBy('kelas_id');
 
-        return view('jadwal-kelas', compact(
+        return view('jadwal_kelas', compact(
             'tahun', 'semester', 'kelasList', 'jamPelajarans',
             'hariList', 'grid', 'jadwalRaw', 'pembelajaranPerKelas',
             'jamHariSettings'

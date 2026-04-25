@@ -727,17 +727,43 @@
             </div>
             <form method="GET" action="{{ route('raport-wali-kelas.index') }}">
                 <div class="filter-bar">
-                    <div class="fb-group" style="flex:2;min-width:200px;">
-                        <label class="filter-label">Kelas</label>
-                        <select name="kelas_id" class="filter-sel">
-                            <option value="">— Pilih Kelas —</option>
-                            @foreach ($kelasList as $k)
-                                <option value="{{ $k->id }}" {{ request('kelas_id') == $k->id ? 'selected' : '' }}>
-                                    {{ $k->nama_kelas }}{{ $k->wali_kelas ?? false ? ' — ' . $k->wali_kelas : '' }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+
+                    {{-- Kolom Kelas: sembunyikan untuk wali_murid --}}
+                    @unless ($isWaliMurid ?? false)
+                        <div class="fb-group" style="flex:2;min-width:200px;">
+                            <label class="filter-label">Kelas</label>
+
+                            @if ($kelasSaya)
+                                <span
+                                    style="padding:8px 12px;background:#eef2ff;border-radius:10px;font-size:.8rem;font-weight:700;color:#4338ca;">
+                                    {{ $kelasSaya->nama_kelas }}
+                                </span>
+                                <input type="hidden" name="kelas_id" value="{{ $kelasSaya->id }}">
+                            @elseif ($kelasList->count() > 0)
+                                <select name="kelas_id" class="filter-sel">
+                                    <option value="">— Pilih Kelas —</option>
+                                    @foreach ($kelasList as $k)
+                                        <option value="{{ $k->id }}"
+                                            {{ request('kelas_id') == $k->id ? 'selected' : '' }}>
+                                            {{ $k->nama_kelas }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @endif
+                        </div>
+                    @else
+                        @if ($kelasAnak ?? null)
+                            <div class="fb-group" style="flex:2;min-width:200px;">
+                                <label class="filter-label">Kelas</label>
+                                <span
+                                    style="padding:8px 12px;background:#eef2ff;border-radius:10px;font-size:.8rem;font-weight:700;color:#4338ca;">
+                                    {{ $kelasAnak->nama_kelas }}
+                                </span>
+                                <input type="hidden" name="kelas_id" value="{{ $kelasAnak->id }}">
+                            </div>
+                        @endif
+                    @endunless
+
                     <div class="fb-group">
                         <label class="filter-label">Semester</label>
                         <select name="semester" class="filter-sel">
@@ -746,6 +772,7 @@
                             <option value="genap" {{ request('semester') === 'genap' ? 'selected' : '' }}>Genap</option>
                         </select>
                     </div>
+
                     <div class="fb-group">
                         <label class="filter-label">Tahun Ajaran</label>
                         <select name="tahun_ajaran" class="filter-sel">
@@ -757,17 +784,31 @@
                             @endforeach
                         </select>
                     </div>
+
                     <button type="submit" class="btn btn-primary">
                         <svg viewBox="0 0 24 24">
                             <circle cx="11" cy="11" r="8" />
                             <path d="M21 21l-4.35-4.35" />
                         </svg>
-                        Tampilkan
+                        {{ $isWaliMurid ?? false ? 'Lihat Raport' : 'Tampilkan' }}
                     </button>
+
                 </div>
             </form>
         </div>
-
+        @if ($isWaliMurid ?? false)
+            <div style="padding:0 22px 16px;">
+                <div
+                    style="background:#eef2ff;border-radius:10px;padding:10px 14px;font-size:.78rem;color:#4338ca;font-weight:600;display:flex;align-items:center;gap:8px;">
+                    <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;"
+                        viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4M12 16h.01" />
+                    </svg>
+                    Pilih semester dan tahun ajaran untuk melihat raport anak Anda.
+                </div>
+            </div>
+        @endif
         @if (!$kelasDipilih)
             {{-- No kelas state --}}
             <div class="no-kelas-state">
@@ -824,7 +865,8 @@
                     </div>
                     <div class="stat-card" style="--accent:#10b981;">
                         <div class="stat-icon" style="background:#ecfdf5;color:#10b981;">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg width="20" height="20" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
                                 <path stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </div>
@@ -893,15 +935,17 @@
                         @endif
                     </span>
                 </div>
-                <a href="{{ route('raport-wali-kelas.cetak-semua') }}?kelas_id={{ request('kelas_id') }}&semester={{ request('semester', 'ganjil') }}&tahun_ajaran={{ request('tahun_ajaran', date('Y')) }}"
-                    target="_blank" class="btn btn-emerald">
-                    <svg viewBox="0 0 24 24">
-                        <polyline points="6 9 6 2 18 2 18 9" />
-                        <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
-                        <rect x="6" y="14" width="12" height="8" />
-                    </svg>
-                    Cetak Semua Rapor
-                </a>
+                @hasanyrole('wali_kelas')
+                    <a href="{{ route('raport-wali-kelas.cetak-semua') }}?kelas_id={{ request('kelas_id') }}&semester={{ request('semester', 'ganjil') }}&tahun_ajaran={{ request('tahun_ajaran', date('Y')) }}"
+                        target="_blank" class="btn btn-emerald">
+                        <svg viewBox="0 0 24 24">
+                            <polyline points="6 9 6 2 18 2 18 9" />
+                            <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
+                            <rect x="6" y="14" width="12" height="8" />
+                        </svg>
+                        Cetak Semua Rapor
+                    </a>
+                @endhasanyrole
             </div>
 
             {{-- Table --}}
@@ -911,7 +955,9 @@
                         <div class="panel-title-dot"></div>
                         Daftar Siswa
                     </div>
-                    <span class="tbl-note">Klik nama siswa untuk mengisi catatan wali kelas</span>
+                    @hasanyrole('wali_kelas')
+                        <span class="tbl-note">Klik nama siswa untuk mengisi catatan wali kelas</span>
+                    @endhasanyrole
                 </div>
 
                 @if ($siswaRingkasan->isEmpty())
@@ -937,7 +983,9 @@
                                     <th style="text-align:center;">Alpha</th>
                                     <th style="text-align:center;">Status Naik</th>
                                     <th style="text-align:center;">Catatan</th>
-                                    <th style="text-align:center;">Aksi</th>
+                                    @hasanyrole('admin|kepala_sekolah|wali_kelas|wali_murid')
+                                        <th style="text-align:center;">Aksi</th>
+                                    @endhasanyrole
                                 </tr>
                             </thead>
                             <tbody>
@@ -1005,9 +1053,11 @@
                                         <td style="color:#9ca3af;font-weight:700;font-size:.75rem;">{{ $i + 1 }}
                                         </td>
                                         <td>
-                                            <a href="{{ $showUrl }}" style="text-decoration:none;">
+                                            @hasanyrole('wali_kelas')
+                                                <a href="{{ $showUrl }}" style="text-decoration:none;">
+                                                @endhasanyrole
                                                 <div class="siswa-nama">{{ $siswa->nama_lengkap }}</div>
-                                                <div class="siswa-nis">NIS: {{ $siswa->nis ?? '—' }}</div>
+                                                <div class="siswa-niss">NIS: {{ $siswa->niss ?? '—' }}</div>
                                             </a>
                                         </td>
                                         <td style="text-align:center;">
@@ -1053,13 +1103,15 @@
                                         </td>
                                         <td style="text-align:center;">
                                             <div style="display:flex;gap:6px;justify-content:center;">
-                                                <a href="{{ $showUrl }}" class="btn-isi">
-                                                    <svg viewBox="0 0 24 24">
-                                                        <path
-                                                            d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
-                                                    </svg>
-                                                    Isi
-                                                </a>
+                                                @hasanyrole('wali_kelas')
+                                                    <a href="{{ $showUrl }}" class="btn-isi">
+                                                        <svg viewBox="0 0 24 24">
+                                                            <path
+                                                                d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                                        </svg>
+                                                        Isi
+                                                    </a>
+                                                @endhasanyrole
                                                 <a href="{{ $cetakUrl }}" target="_blank" class="btn-cetak-sm">
                                                     <svg viewBox="0 0 24 24">
                                                         <polyline points="6 9 6 2 18 2 18 9" />

@@ -20,10 +20,10 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: #e5e7eb;
             color: #111827;
-            font-size: 11pt;
+            font-size: 10pt;
         }
 
-        /* ── Control bar (layar saja) ── */
+        /* ── Control bar ── */
         .ctrl-bar {
             background: #1e1b4b;
             padding: 10px 24px;
@@ -96,18 +96,23 @@
                 background: white;
             }
 
-            .paper {
-                margin: 0 !important;
-                box-shadow: none !important;
-                border-radius: 0 !important;
-                padding: 8mm 10mm 10mm !important;
+            @page {
+                size: 215mm 330mm portrait;
+                margin: 10mm 12mm;
             }
 
-            .page-break {
+            .paper {
+                width: 100% !important;
+                min-height: auto !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                padding: 8mm 10mm !important;
+                break-after: page;
                 page-break-after: always;
             }
 
-            .page-break:last-child {
+            .paper:last-child {
+                break-after: avoid;
                 page-break-after: avoid;
             }
         }
@@ -115,7 +120,6 @@
         /* ── Paper ── */
         .paper {
             width: 210mm;
-            min-height: 297mm;
             margin: 20px auto 0;
             background: white;
             box-shadow: 0 6px 40px rgba(0, 0, 0, .15);
@@ -123,206 +127,137 @@
             position: relative;
         }
 
-        .paper+.paper {
-            margin-top: 0;
-        }
-
-        /* ════════════════════════════════════════
-   KOP SEKOLAH
-════════════════════════════════════════ */
+        /* ── Kop ── */
         .kop {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 6px;
-        }
-
-        .kop-logo {
-            width: 52px;
-            height: 52px;
-            flex-shrink: 0;
-            border: 2px solid #1e1b4b;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #1e1b4b, #4338ca);
-        }
-
-        .kop-logo svg {
-            width: 26px;
-            height: 26px;
-            stroke: white;
-            fill: none;
-            stroke-width: 1.6;
-        }
-
-        .kop-teks {
-            flex: 1;
             text-align: center;
+            margin-bottom: 4px;
         }
 
         .kop-sekolah {
             font-size: 13pt;
             font-weight: 800;
-            color: #1e1b4b;
-            letter-spacing: .03em;
+            color: #111827;
+            letter-spacing: .02em;
+            text-transform: uppercase;
         }
 
         .kop-alamat {
-            font-size: 7.5pt;
-            color: #4b5563;
+            font-size: 8pt;
+            color: #374151;
             margin-top: 2px;
             line-height: 1.5;
         }
 
-        .kop-npsn {
-            font-size: 7pt;
-            color: #6b7280;
-        }
-
         .kop-line {
             border: none;
-            border-top: 3px solid #1e1b4b;
-            margin: 6px 0 4px;
+            border-top: 3px solid #111827;
+            margin: 5px 0 1px;
         }
 
         .kop-line-thin {
             border: none;
-            border-top: 1px solid #1e1b4b;
+            border-top: 1px solid #111827;
+            margin-bottom: 8px;
+        }
+
+        /* ── Judul ── */
+        .page-judul {
+            text-align: center;
+            font-size: 11pt;
+            font-weight: 800;
+            color: #111827;
+            letter-spacing: .06em;
+            text-transform: uppercase;
             margin-bottom: 10px;
         }
 
-        /* ════════════════════════════════════════
-   JUDUL HALAMAN
-════════════════════════════════════════ */
-        .page-judul {
-            text-align: center;
-            font-size: 12pt;
-            font-weight: 800;
-            color: #1e1b4b;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            margin-bottom: 12px;
-        }
-
-        /* ════════════════════════════════════════
-   INFO SISWA (dua kolom seperti aslinya)
-════════════════════════════════════════ */
+        /* ── Info Siswa ── */
         .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0 24px;
-            margin-bottom: 14px;
-            font-size: 9pt;
+            gap: 0 16px;
+            margin-bottom: 10px;
+            font-size: 8.5pt;
         }
 
         .info-row {
             display: flex;
-            gap: 0;
-            line-height: 1.8;
+            line-height: 1.85;
         }
 
         .info-key {
-            width: 110px;
+            width: 120px;
             flex-shrink: 0;
-            font-weight: 600;
-            color: #374151;
-        }
-
-        .info-sep {
-            margin-right: 6px;
-            color: #374151;
-        }
-
-        .info-val {
-            font-weight: 700;
             color: #111827;
         }
 
-        /* ════════════════════════════════════════
-   SECTION TITLE
-════════════════════════════════════════ */
+        .info-sep {
+            margin-right: 4px;
+        }
+
+        .info-val {
+            color: #111827;
+        }
+
+        /* ── Section Title ── */
         .sec-title {
-            font-size: 9.5pt;
-            font-weight: 800;
-            color: #1e1b4b;
-            margin-bottom: 8px;
-            padding-bottom: 3px;
-            border-bottom: 1.5px solid #c7d2fe;
-        }
-
-        .sec-subtitle {
-            font-size: 8.5pt;
+            font-size: 9pt;
             font-weight: 700;
-            color: #374151;
-            margin: 10px 0 6px;
-            padding-left: 4px;
-            border-left: 3px solid #6366f1;
+            color: #111827;
+            margin-bottom: 6px;
+            text-decoration: underline;
         }
 
-        /* ════════════════════════════════════════
-   TABEL NILAI (Halaman 1)
-   Format: KKM | Angka | Predikat | Deskripsi  (untuk Pengetahuan & Keterampilan)
-════════════════════════════════════════ */
+        /* ── Tabel Nilai ── */
         .nilai-tbl {
             width: 100%;
             border-collapse: collapse;
-            font-size: 8pt;
+            font-size: 7.5pt;
             margin-bottom: 10px;
         }
 
-        /* Header utama */
-        .nilai-tbl thead tr.tr-main {
-            background: #1e1b4b;
-        }
-
         .nilai-tbl thead tr.tr-main th {
-            color: white;
-            padding: 5px 6px;
+            background: #d1d5db;
+            color: #111827;
+            padding: 4px 5px;
             font-weight: 700;
-            font-size: 8pt;
+            font-size: 7.5pt;
             vertical-align: middle;
-        }
-
-        .nilai-tbl thead tr.tr-sub {
-            background: #312e81;
+            border: 1px solid #6b7280;
+            text-align: center;
         }
 
         .nilai-tbl thead tr.tr-sub th {
-            color: #c7d2fe;
-            padding: 3px 6px;
+            background: #e5e7eb;
+            color: #111827;
+            padding: 3px 5px;
             font-weight: 600;
-            font-size: 7.5pt;
+            font-size: 7pt;
+            border: 1px solid #6b7280;
+            text-align: center;
         }
 
-        /* Row group header (Muatan Nasional, dll) */
+        /* Row header kelompok */
         .tr-group td {
-            background: #eef2ff;
+            background: #f3f4f6;
             font-weight: 800;
             font-size: 8pt;
-            color: #3730a3;
-            padding: 5px 8px;
-            border: 1px solid #c7d2fe;
+            color: #111827;
+            padding: 4px 6px;
+            border: 1px solid #6b7280;
         }
 
         /* Data rows */
         .nilai-tbl tbody tr td {
-            padding: 5px 6px;
-            border: 1px solid #e5e7eb;
+            padding: 4px 5px;
+            border: 1px solid #6b7280;
             vertical-align: middle;
             line-height: 1.4;
         }
 
-        .nilai-tbl tbody tr:nth-child(even):not(.tr-group) td {
-            background: #fafafa;
-        }
-
         .cell-no {
             text-align: center;
-            width: 22px;
-            color: #9ca3af;
-            font-weight: 700;
+            width: 20px;
         }
 
         .cell-mapel {
@@ -331,131 +266,96 @@
         }
 
         .cell-guru {
-            font-size: 7pt;
-            color: #9ca3af;
+            font-size: 6.5pt;
+            color: #6b7280;
             margin-top: 1px;
         }
 
         .cell-kkm {
             text-align: center;
-            width: 30px;
-            color: #6b7280;
-            font-weight: 600;
+            width: 28px;
         }
 
         .cell-angka {
             text-align: center;
-            width: 34px;
-            font-weight: 800;
-            font-size: 9pt;
+            width: 30px;
+            font-weight: 700;
+            font-size: 8.5pt;
         }
 
         .cell-pred {
             text-align: center;
-            width: 28px;
+            width: 24px;
+            font-weight: 700;
         }
 
         .cell-desk {
-            font-size: 7.5pt;
+            font-size: 7pt;
             color: #374151;
-            line-height: 1.45;
+            line-height: 1.4;
         }
 
-        /* KKM lulus / tidak lulus */
         .angka-lulus {
-            color: #059669;
+            color: #111827;
         }
 
         .angka-gagal {
-            color: #dc2626;
+            color: #111827;
         }
 
         .angka-empty {
-            color: #d1d5db;
-        }
-
-        /* Predikat pill */
-        .pred-pill {
-            display: inline-block;
-            padding: 1px 5px;
-            border-radius: 4px;
-            font-size: 7pt;
-            font-weight: 800;
-        }
-
-        .pA,
-        .pAm {
-            background: #ccfbf1;
-            color: #0f766e;
-        }
-
-        .pBp,
-        .pB,
-        .pBm {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-        .pCp,
-        .pC,
-        .pCm {
-            background: #fef9c3;
-            color: #854d0e;
-        }
-
-        .pD {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .pE,
-        .px {
-            background: #f3f4f6;
             color: #9ca3af;
         }
 
-        /* Tabel rata-rata footer */
+        /* Footer rata-rata */
         .tbl-footer-row td {
-            background: #eef2ff;
+            background: #e5e7eb;
             font-weight: 800;
-            border-top: 2px solid #c7d2fe;
-            font-size: 8.5pt;
+            border-top: 2px solid #6b7280;
+            font-size: 8pt;
         }
 
-        /* ════════════════════════════════════════
-   HALAMAN 2 — CATATAN AKHIR SEMESTER
-════════════════════════════════════════ */
+        /* ── Catatan Sikap ── */
+        .catatan-box {
+            border: 1px solid #6b7280;
+            padding: 6px 10px;
+            min-height: 50px;
+            font-size: 8.5pt;
+            color: #111827;
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
 
-        /* Tabel ekstrakulikuler */
+        /* ── Ekskul ── */
         .ekskul-tbl {
             width: 100%;
             border-collapse: collapse;
-            font-size: 9pt;
-            margin-bottom: 14px;
+            font-size: 8.5pt;
+            margin-bottom: 12px;
         }
 
         .ekskul-tbl th {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            padding: 6px 10px;
+            background: #f3f4f6;
+            border: 1px solid #6b7280;
+            padding: 5px 8px;
             font-weight: 700;
-            color: #374151;
+            color: #111827;
             text-align: center;
             font-size: 8.5pt;
         }
 
         .ekskul-tbl th:first-child {
-            width: 40px;
+            width: 36px;
         }
 
         .ekskul-tbl th:nth-child(2) {
-            width: 180px;
+            width: 160px;
             text-align: left;
         }
 
         .ekskul-tbl td {
-            border: 1px solid #e5e7eb;
-            padding: 7px 10px;
+            border: 1px solid #6b7280;
+            padding: 6px 8px;
             font-size: 8.5pt;
             vertical-align: middle;
         }
@@ -463,144 +363,97 @@
         .ekskul-tbl td:first-child {
             text-align: center;
             font-weight: 700;
-            color: #6b7280;
         }
 
-        /* Tabel ketidakhadiran */
+        /* ── Ketidakhadiran ── */
         .absen-tbl {
             border-collapse: collapse;
-            font-size: 9pt;
-            width: 220px;
-            margin-bottom: 14px;
+            font-size: 8.5pt;
+            width: 200px;
+            margin-bottom: 12px;
         }
 
         .absen-tbl td {
-            border: 1px solid #e5e7eb;
-            padding: 5px 10px;
+            border: 1px solid #6b7280;
+            padding: 4px 8px;
         }
 
         .absen-tbl td:first-child {
-            font-weight: 600;
-            color: #374151;
+            width: 120px;
         }
 
         .absen-tbl td:nth-child(2) {
             text-align: center;
             width: 14px;
-            color: #9ca3af;
         }
 
         .absen-tbl td:nth-child(3) {
             text-align: right;
-            font-weight: 800;
-            width: 40px;
+            width: 36px;
+            font-weight: 700;
         }
 
         .absen-tbl td:last-child {
-            color: #9ca3af;
-            width: 40px;
+            width: 36px;
         }
 
-        /* Catatan ortu */
-        .catatan-box {
-            border: 1.5px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 10px 14px;
-            min-height: 80px;
-            font-size: 9pt;
-            color: #374151;
-            line-height: 1.7;
-            margin-bottom: 14px;
-        }
-
-        .catatan-box.empty {
-            color: #9ca3af;
-            font-style: italic;
-        }
-
-        /* Status kenaikan kelas */
-        .status-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 14px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            font-size: 9pt;
-            font-weight: 700;
-            border: 1.5px solid;
-        }
-
-        .status-naik {
-            background: #f0fdf4;
-            border-color: #86efac;
-            color: #065f46;
-        }
-
-        .status-tinggal {
-            background: #fff5f5;
-            border-color: #fca5a5;
-            color: #991b1b;
-        }
-
-        .status-pending {
-            background: #fffbeb;
-            border-color: #fde68a;
-            color: #92400e;
-        }
-
-        /* Tanda tangan */
+        /* ── Tanda Tangan ── */
         .ttd-wrap {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1.5px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 16px;
+            font-size: 8.5pt;
         }
 
         .ttd-col {
             text-align: center;
-            padding: 0 8px;
-        }
-
-        .ttd-col+.ttd-col {
-            border-left: 1px solid #e5e7eb;
+            min-width: 160px;
         }
 
         .ttd-label {
-            font-size: 8.5pt;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 50px;
-            line-height: 1.5;
-        }
-
-        .ttd-garis {
-            display: inline-block;
-            min-width: 140px;
-            border-top: 1.5px solid #111827;
-            padding-top: 5px;
+            line-height: 1.6;
+            margin-bottom: 52px;
         }
 
         .ttd-name {
-            font-size: 9pt;
             font-weight: 800;
-            color: #1e1b4b;
+            text-decoration: underline;
         }
 
         .ttd-nip {
             font-size: 7.5pt;
-            color: #9ca3af;
             margin-top: 2px;
         }
 
-        /* Footer dokumen */
+        .ttd-kepsek {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 8.5pt;
+        }
+
+        .ttd-kepsek .ttd-label {
+            margin-bottom: 52px;
+        }
+
+        /* ── Status Bar ── */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 12px;
+            border: 1px solid #6b7280;
+            margin-bottom: 10px;
+            font-size: 9pt;
+            font-weight: 700;
+        }
+
+        /* ── Doc Footer ── */
         .doc-footer {
-            margin-top: 12px;
-            padding-top: 6px;
+            margin-top: 10px;
+            padding-top: 4px;
             border-top: 1px solid #e5e7eb;
-            font-size: 7pt;
+            font-size: 6.5pt;
             color: #9ca3af;
             text-align: center;
         }
@@ -635,20 +488,7 @@
     </div>
 
     @php
-        /* ── Helper predikat ── */
-        $predClass = fn($v) => match ($v) {
-            'A' => 'pA',
-            'A-' => 'pAm',
-            'B+' => 'pBp',
-            'B' => 'pB',
-            'B-' => 'pBm',
-            'C+', 'C', 'C-' => 'pCp',
-            'D' => 'pD',
-            'E' => 'pE',
-            default => 'px',
-        };
-
-        /* ── Rata-rata ── */
+        // ── Hitung rata-rata semua nilai ──
         $allNilai = collect();
         foreach ($pembelajaran as $p) {
             $n = $nilaiMap[$p->mata_pelajaran_id] ?? null;
@@ -662,245 +502,254 @@
         $rataRata = $allNilai->count() ? round($allNilai->avg(), 1) : null;
         $predikatRata = $rataRata ? \App\Http\Controllers\RaporWaliKelasController::hitungPredikat($rataRata) : '—';
 
-        /* ── Info kelas ── */
+        // ── Info kelas ──
         $namaKelas = $kelas->nama_kelas ?? '—';
         $progKeahlian = $kelas->prog_keahlian ?? ($kelas->jurusan ?? 'Tek. Komp. dan Informatika');
-        $namaWali = $kelas->wali_kelas ?? '—';
+        $namaWali = $kelas->waliKelas->nama ?? ($kelas->wali_kelas ?? '—');
+
+        // ── Label semester dinamis berdasarkan tingkat kelas ──
+        // Ambil tingkat dari nama kelas: X=1, XI=2, XII=3
+        $tingkat = strtoupper(substr($namaKelas, 0, 3));
+        $tingkatNum = str_starts_with($tingkat, 'XII') ? 3 : (str_starts_with($tingkat, 'XI') ? 2 : 1);
+
+        // Semester ganjil = semester ganjil tingkat (1,3,5)
+        // Semester genap  = semester genap  tingkat (2,4,6)
+        $semAngka = ($tingkatNum - 1) * 2 + ($semester === 'ganjil' ? 1 : 2);
+        $semLabel = match ($semAngka) {
+            1 => '1 (Satu)',
+            2 => '2 (Dua)',
+            3 => '3 (Tiga)',
+            4 => '4 (Empat)',
+            5 => '5 (Lima)',
+            6 => '6 (Enam)',
+            default => $semAngka . ' (' . ucfirst($semester) . ')',
+        };
+
+        // ── Group pembelajaran by kelompok (sudah diurutkan di controller via groupMapel) ──
+        // Gunakan $mapelGroups yang dikirim controller jika tersedia,
+        // fallback: group sendiri dari $pembelajaran
+        if (!isset($mapelGroups) || empty($mapelGroups)) {
+            $mapelGroups = [];
+            foreach ($pembelajaran as $p) {
+                $kel = $p->mataPelajaran->kelompok ?? 'Lainnya';
+                $mapelGroups[$kel][] = $p;
+            }
+        }
     @endphp
 
-    {{-- ═══════════════════════════════════════════════
-     HALAMAN 1 — CAPAIAN HASIL BELAJAR
-═══════════════════════════════════════════════ --}}
-    <div class="paper page-break">
+    {{-- ═══════════════════════════════════════
+         HALAMAN 1 — CAPAIAN HASIL BELAJAR
+    ════════════════════════════════════════ --}}
+    <div class="paper">
 
-        {{-- Kop --}}
-        <div class="kop">
-            <div class="kop-logo">
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 14l9-5-9-5-9 5 9 5z" />
-                    <path
-                        d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                </svg>
-            </div>
-            <div class="kop-teks">
-                <div class="kop-sekolah">SMKS AL MUHAJIRIN AROSBAYA</div>
-                <div class="kop-alamat">Jl. Aermata Dusun Paserean Desa Buduran, Bangkalan, Madura</div>
-                <div class="kop-npsn">NPSN: 00000000 · Akreditasi: B</div>
-            </div>
-        </div>
-        <hr class="kop-line">
-        <hr class="kop-line-thin">
 
-        <div class="page-judul">Capaian Hasil Belajar</div>
+
 
         {{-- Info Siswa --}}
         <div class="info-grid">
             <div>
-                <div class="info-row"><span class="info-key">Nama Sekolah</span><span class="info-sep">:</span><span
-                        class="info-val">SMKS Al Muhajirin Arosbaya</span></div>
-                <div class="info-row"><span class="info-key">Alamat</span><span class="info-sep">:</span><span
-                        class="info-val">Paserean Buduran Bawah</span></div>
-                <div class="info-row"><span class="info-key">Nama</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $siswa->nama_lengkap }}</span></div>
-                <div class="info-row"><span class="info-key">NIS/NISN</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $siswa->nis ?? '—' }} / {{ $siswa->nisn ?? '—' }}</span></div>
+                <div class="info-row">
+                    <span class="info-key">Nama Peserta Didik</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $siswa->nama_lengkap }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Nomor Induk/NISN</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $siswa->niss ?? '—' }} / {{ $siswa->nisn ?? '—' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Sekolah</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">SMKS Al Muhajirin</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Alamat</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">Paserean Bawah Buduran Arosbaya</span>
+                </div>
             </div>
             <div>
-                <div class="info-row"><span class="info-key">Kelas</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $namaKelas }}</span></div>
-                <div class="info-row"><span class="info-key">Prog. Keahlian</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $progKeahlian }}</span></div>
-                <div class="info-row"><span class="info-key">Semester</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $semester === 'ganjil' ? '5 (Lima)' : '6 (Enam)' }}</span></div>
-                <div class="info-row"><span class="info-key">Tahun Pelajaran</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $tahunAjaran }}/{{ $tahunAjaran + 1 }}</span></div>
+                <div class="info-row">
+                    <span class="info-key">Kelas</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $namaKelas }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Semester</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $semLabel }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Tahun Pelajaran</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $tahunAjaran }}/{{ $tahunAjaran + 1 }}</span>
+                </div>
             </div>
         </div>
 
         {{-- A. Sikap --}}
         <div class="sec-title">A. Sikap</div>
-        <div class="catatan-box {{ !$catatan?->catatan_perilaku ? 'empty' : '' }}"
-            style="min-height:54px;margin-bottom:12px;">
-            {{ $catatan?->catatan_perilaku ?? 'Selalu bersyukur dan berdoa sebelum melakukan kegiatan, memiliki toleransi pada agama dan laat berbedah dengan baik serta Selalu bersyukur dan berdoa sebelum melakukan kegiatan serta memiliki sikap tolelan, santun, disiplin dan tanggung jawab yang baik, responsif dalam pergaulan' }}
-        </div>
+        @php
+            $sikapRows = [];
+            $rawSikap = $catatan?->catatan_perilaku ?? '';
+            if ($rawSikap && str_starts_with(trim($rawSikap), '[')) {
+                try {
+                    $sikapRows = json_decode($rawSikap, true) ?? [];
+                } catch (\Exception $e) {
+                }
+            }
+            if (empty($sikapRows) && $rawSikap) {
+                $sikapRows = [['dimensi' => 'Catatan Sikap', 'penjelasan' => $rawSikap]];
+            }
+        @endphp
+        <table class="nilai-tbl" style="margin-bottom:10px;">
+            <thead>
+                <tr class="tr-main">
+                    <th style="width:32%;text-align:left;padding:4px 6px;">Dimensi</th>
+                    <th style="text-align:left;padding:4px 6px;">Penjelasan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($sikapRows as $baris)
+                    <tr>
+                        <td
+                            style="font-weight:700;padding:5px 6px;vertical-align:top;font-size:8pt;border:1px solid #6b7280;">
+                            {{ $baris['dimensi'] ?? '—' }}
+                        </td>
+                        <td
+                            style="padding:5px 6px;vertical-align:top;font-size:8pt;line-height:1.5;border:1px solid #6b7280;">
+                            {{ $baris['penjelasan'] ?? '—' }}
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="2"
+                            style="padding:8px 6px;text-align:center;color:#9ca3af;font-size:8pt;border:1px solid #6b7280;">
+                            Belum ada data sikap.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
 
-        {{-- B. Pengetahuan dan Keterampilan --}}
-        <div class="sec-title">B. Pengetahuan dan Keterampilan</div>
+        {{-- B. Nilai Akademik --}}
+        <div class="sec-title">B. Nilai Akademik</div>
 
         <table class="nilai-tbl">
             <thead>
                 <tr class="tr-main">
-                    <th rowspan="2" style="width:22px;">No</th>
-                    <th rowspan="2" style="text-align:left;">Mata Pelajaran</th>
-                    <th colspan="4" style="text-align:center;border-left:2px solid #4338ca;">Pengetahuan</th>
-                    <th colspan="4" style="text-align:center;border-left:2px solid #4338ca;">Keterampilan</th>
-                </tr>
-                <tr class="tr-sub">
-                    <th style="border-left:2px solid #4338ca;width:28px;">KKM</th>
-                    <th style="width:34px;">Angka</th>
-                    <th style="width:26px;">Pred.</th>
-                    <th>Deskripsi</th>
-                    <th style="border-left:2px solid #4338ca;width:28px;">KKM</th>
-                    <th style="width:34px;">Angka</th>
-                    <th style="width:26px;">Pred.</th>
-                    <th>Deskripsi</th>
+                    <th style="width:20px;">No</th>
+                    <th style="text-align:left;">Mata Pelajaran</th>
+                    <th style="width:50px;">Nilai Akhir</th>
+                    <th>Capaian Kompetensi</th>
                 </tr>
             </thead>
             <tbody>
                 @php $no = 1; @endphp
                 @foreach ($mapelGroups as $groupName => $mapelList)
                     <tr class="tr-group">
-                        <td colspan="10">{{ $groupName }}</td>
+                        <td colspan="4">{{ $groupName }}</td>
                     </tr>
                     @foreach ($mapelList as $p)
                         @php
                             $n = $nilaiMap[$p->mata_pelajaran_id] ?? null;
-                            $kkm = $n?->kkm ?? 70;
+                            $kkm = $n?->kkm ?? ($p->mataPelajaran->kkm ?? 70);
                             $np = $n?->nilai_pengetahuan;
                             $nk = $n?->nilai_keterampilan;
-                            $pp = $n?->predikat_pengetahuan;
-                            $pk = $n?->predikat_keterampilan;
-                            $dp = $n?->deskripsi_pengetahuan;
-                            $dk = $n?->deskripsi_keterampilan;
-
-                            $npClass = $np !== null ? ($np >= $kkm ? 'angka-lulus' : 'angka-gagal') : 'angka-empty';
-                            $nkClass = $nk !== null ? ($nk >= $kkm ? 'angka-lulus' : 'angka-gagal') : 'angka-empty';
+                            // Rata-rata nilai akhir
+                            $nilaiAkhir = null;
+                            if ($np !== null && $nk !== null) {
+                                $nilaiAkhir = round(($np + $nk) / 2, 0);
+                            } elseif ($np !== null) {
+                                $nilaiAkhir = $np;
+                            } elseif ($nk !== null) {
+                                $nilaiAkhir = $nk;
+                            }
+                            $pred =
+                                $nilaiAkhir !== null
+                                    ? \App\Http\Controllers\RaporWaliKelasController::hitungPredikat($nilaiAkhir)
+                                    : '—';
+                            $desk = $n?->deskripsi_pengetahuan ?: ($n?->deskripsi_keterampilan ?: '—');
+                            $naClass =
+                                $nilaiAkhir !== null
+                                    ? ($nilaiAkhir >= $kkm
+                                        ? 'angka-lulus'
+                                        : 'angka-gagal')
+                                    : 'angka-empty';
                         @endphp
                         <tr>
                             <td class="cell-no">{{ $no++ }}</td>
                             <td>
-                                <div class="cell-mapel">{{ $p->mataPelajaran->nama ?? '—' }}</div>
+                                <div class="cell-mapel">{{ $p->mataPelajaran->nama_mapel ?? '—' }}</div>
                                 <div class="cell-guru">Guru : {{ $p->guru->nama ?? '—' }}</div>
                             </td>
-                            {{-- Pengetahuan --}}
-                            <td class="cell-kkm" style="border-left:2px solid #e0e7ff;">{{ $kkm }}</td>
-                            <td class="cell-angka"><span
-                                    class="{{ $npClass }}">{{ $np !== null ? number_format($np, 0) : '—' }}</span>
+                            <td class="cell-angka">
+                                <span class="{{ $naClass }}">
+                                    {{ $nilaiAkhir !== null ? $nilaiAkhir : '—' }}
+                                </span>
                             </td>
-                            <td class="cell-pred">
-                                @if ($pp)
-                                    <span class="pred-pill {{ $predClass($pp) }}">{{ $pp }}</span>
-                                @else
-                                    <span style="color:#d1d5db;">—</span>
-                                @endif
-                            </td>
-                            <td class="cell-desk">{{ $dp ?: '—' }}</td>
-                            {{-- Keterampilan --}}
-                            <td class="cell-kkm" style="border-left:2px solid #e0e7ff;">{{ $kkm }}</td>
-                            <td class="cell-angka"><span
-                                    class="{{ $nkClass }}">{{ $nk !== null ? number_format($nk, 0) : '—' }}</span>
-                            </td>
-                            <td class="cell-pred">
-                                @if ($pk)
-                                    <span class="pred-pill {{ $predClass($pk) }}">{{ $pk }}</span>
-                                @else
-                                    <span style="color:#d1d5db;">—</span>
-                                @endif
-                            </td>
-                            <td class="cell-desk">{{ $dk ?: '—' }}</td>
+                            <td class="cell-desk">{{ $desk }}</td>
                         </tr>
                     @endforeach
                 @endforeach
             </tbody>
-            {{-- Rata-rata --}}
-            @if ($rataRata)
-                <tfoot>
-                    <tr class="tbl-footer-row">
-                        <td></td>
-                        <td style="font-weight:800;">Rata-rata</td>
-                        <td></td>
-                        <td class="cell-angka" style="color:#4338ca;">{{ number_format($rataRata, 1) }}</td>
-                        <td class="cell-pred">
-                            @php $prClass = $predClass($predikatRata); @endphp
-                            <span class="pred-pill {{ $prClass }}">{{ $predikatRata }}</span>
-                        </td>
-                        <td></td>
-                        <td></td>
-                        <td class="cell-angka" style="color:#4338ca;">{{ number_format($rataRata, 1) }}</td>
-                        <td class="cell-pred"><span class="pred-pill {{ $prClass }}">{{ $predikatRata }}</span>
-                        </td>
-                        <td></td>
-                    </tr>
-                </tfoot>
-            @endif
+
         </table>
 
-        {{-- Peringkat & catatan akademik kecil --}}
-        @if ($peringkat || $catatan?->catatan_akademik)
-            <div style="display:flex;gap:20px;margin-bottom:8px;align-items:flex-start;font-size:8.5pt;">
-                @if ($peringkat)
-                    <div
-                        style="border:1.5px solid #e0e7ff;border-radius:8px;padding:6px 14px;text-align:center;min-width:80px;">
-                        <div style="font-size:1.3rem;font-weight:800;color:#4338ca;">{{ $peringkat }}</div>
-                        <div style="font-size:7pt;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;">
-                            Peringkat</div>
-                    </div>
-                @endif
-                @if ($catatan?->catatan_akademik)
-                    <div style="flex:1;color:#374151;line-height:1.6;font-size:8pt;">
-                        <strong>Catatan Akademik:</strong> {{ $catatan->catatan_akademik }}
-                    </div>
-                @endif
-            </div>
-        @endif
-
-        <div class="doc-footer">Halaman 1 dari 2 · Rapor Wali Kelas · SMKS Al Muhajirin Arosbaya · Dicetak:
-            {{ now()->format('d F Y') }}</div>
-    </div>{{-- /paper halaman 1 --}}
-
-
-    {{-- ═══════════════════════════════════════════════
-     HALAMAN 2 — CATATAN AKHIR SEMESTER
-═══════════════════════════════════════════════ --}}
-    <div class="paper page-break">
-
-        {{-- Kop --}}
-        <div class="kop">
-            <div class="kop-logo">
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 14l9-5-9-5-9 5 9 5z" />
-                    <path
-                        d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                </svg>
-            </div>
-            <div class="kop-teks">
-                <div class="kop-sekolah">SMKS AL MUHAJIRIN AROSBAYA</div>
-                <div class="kop-alamat">Jl. Aermata Dusun Paserean Desa Buduran, Bangkalan, Madura</div>
-                <div class="kop-npsn">NPSN: 00000000 · Akreditasi: B</div>
-            </div>
+        <div class="doc-footer">
+            {{ $siswa->nama_lengkap }} · {{ $namaKelas }} ·
+            Dicetak dari e-Rapor SMKS Al Muhajirin · {{ now()->format('d F Y') }}
         </div>
-        <hr class="kop-line">
-        <hr class="kop-line-thin">
+    </div>
 
-        <div class="page-judul">Catatan Akhir Semester</div>
+
+    {{-- ═══════════════════════════════════════
+         HALAMAN 2 — CATATAN AKHIR SEMESTER
+    ════════════════════════════════════════ --}}
+    <div class="paper">
+
 
         {{-- Info Siswa --}}
-        <div class="info-grid" style="margin-bottom:18px;">
+        <div class="info-grid" style="margin-bottom:14px;">
             <div>
-                <div class="info-row"><span class="info-key">Nama Sekolah</span><span class="info-sep">:</span><span
-                        class="info-val">SMKS Al Muhajirin Arosbaya</span></div>
-                <div class="info-row"><span class="info-key">Alamat</span><span class="info-sep">:</span><span
-                        class="info-val">Paserean Buduran Bawah</span></div>
-                <div class="info-row"><span class="info-key">Nama</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $siswa->nama_lengkap }}</span></div>
-                <div class="info-row"><span class="info-key">NIS/NISN</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $siswa->nis ?? '—' }} / {{ $siswa->nisn ?? '—' }}</span></div>
+                <div class="info-row">
+                    <span class="info-key">Nama Peserta Didik</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $siswa->nama_lengkap }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Nomor Induk/NISN</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $siswa->niss ?? '—' }} / {{ $siswa->nisn ?? '—' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Kelas</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $namaKelas }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Tahun Pelajaran</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $tahunAjaran }}/{{ $tahunAjaran + 1 }}</span>
+                </div>
             </div>
             <div>
-                <div class="info-row"><span class="info-key">Kelas</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $namaKelas }}</span></div>
-                <div class="info-row"><span class="info-key">Prog. Keahlian</span><span
-                        class="info-sep">:</span><span class="info-val">{{ $progKeahlian }}</span></div>
-                <div class="info-row"><span class="info-key">Semester</span><span class="info-sep">:</span><span
-                        class="info-val">{{ $semester === 'ganjil' ? '5 (Lima)' : '6 (Enam)' }}</span></div>
-                <div class="info-row"><span class="info-key">Tahun Pelajaran</span><span
-                        class="info-sep">:</span><span
-                        class="info-val">{{ $tahunAjaran }}/{{ $tahunAjaran + 1 }}</span></div>
+                <div class="info-row">
+                    <span class="info-key">Semester</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $semLabel }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Prog. Keahlian</span>
+                    <span class="info-sep">:</span>
+                    <span class="info-val">{{ $progKeahlian }}</span>
+                </div>
             </div>
         </div>
 
-        {{-- 1. Pengembangan Diri dan Kepribadian (Ekstrakulikuler) --}}
-        <div class="sec-title">1. Pengembangan Diri dan Kepribadian</div>
+        {{-- B. Ekstrakurikuler --}}
+        <div class="sec-title">B. Ekstrakurikuler</div>
         <table class="ekskul-tbl">
             <thead>
                 <tr>
@@ -913,98 +762,98 @@
                 @if ($catatan?->ekstrakulikuler)
                     @foreach (explode(',', $catatan->ekstrakulikuler) as $idx => $ekskul)
                         <tr>
-                            <td>{{ $idx + 1 }}.</td>
-                            <td style="font-weight:700;text-transform:uppercase;">{{ strtoupper(trim($ekskul)) }}</td>
+                            <td>{{ $idx + 1 }}</td>
+                            <td style="font-weight:700;">{{ strtoupper(trim($ekskul)) }}</td>
                             <td>{{ $catatan->prestasi ?? 'Melaksanakan kegiatan ekstrakulikuler dengan Baik' }}</td>
                         </tr>
                     @endforeach
                 @else
                     <tr>
-                        <td style="text-align:center;color:#9ca3af;" colspan="3">—</td>
+                        <td colspan="3" style="text-align:center;color:#9ca3af;">—</td>
                     </tr>
                 @endif
             </tbody>
         </table>
 
-        {{-- 2. Ketidakhadiran --}}
-        <div class="sec-title">2. Ketidakhadiran :</div>
+        {{-- C. Ketidakhadiran --}}
+        <div class="sec-title">C. Ketidakhadiran :</div>
         <table class="absen-tbl">
             <tbody>
                 <tr>
-                    <td>1. Sakit</td>
+                    <td>Sakit</td>
                     <td>:</td>
-                    <td>{{ $catatan?->sakit_hari ?? '—' }}</td>
+                    <td>{{ $catatan?->sakit_hari ?? '-' }}</td>
                     <td>hari</td>
                 </tr>
                 <tr>
-                    <td>2. Izin</td>
+                    <td>Izin</td>
                     <td>:</td>
-                    <td>{{ $catatan?->izin_hari ?? '—' }}</td>
+                    <td>{{ $catatan?->izin_hari ?? '-' }}</td>
                     <td>hari</td>
                 </tr>
                 <tr>
-                    <td>3. Tanpa Keterangan</td>
+                    <td>Tanpa Keterangan</td>
                     <td>:</td>
-                    <td>{{ $catatan?->alpha_hari ?? '—' }}</td>
+                    <td>{{ $catatan?->alpha_hari ?? '-' }}</td>
                     <td>hari</td>
                 </tr>
             </tbody>
         </table>
 
-        {{-- 3. Catatan untuk orang tua --}}
-        <div class="sec-title">3. Catatan untuk perhatian orang tua/wali</div>
-        <div class="catatan-box {{ !$catatan?->catatan_ortu ? 'empty' : '' }}">
-            {{ $catatan?->catatan_ortu ?? 'Tidak ada catatan khusus.' }}
-        </div>
+        {{-- Catatan orang tua --}}
+        <div class="sec-title">Catatan untuk perhatian orang tua/wali</div>
+        <div class="catatan-box">{{ $catatan?->catatan_ortu ?? '—' }}</div>
 
-        {{-- Status kenaikan kelas (jika bukan pending, tampilkan) --}}
+        {{-- Status kenaikan kelas --}}
         @if (($catatan?->status_naik_kelas ?? 'pending') !== 'pending')
             @php
-                $stCls = $catatan->status_naik_kelas === 'naik' ? 'status-naik' : 'status-tinggal';
-                $stLbl =
-                    $catatan->status_naik_kelas === 'naik' ? '✅ Dinyatakan NAIK KELAS' : '❌ Dinyatakan TINGGAL KELAS';
+                $stLbl = $catatan->status_naik_kelas === 'naik' ? 'Dinyatakan NAIK KELAS' : 'Dinyatakan TINGGAL KELAS';
             @endphp
-            <div class="status-bar {{ $stCls }}">
+            <div class="status-bar">
                 <span>Keputusan Wali Kelas</span>
                 <strong>{{ $stLbl }}</strong>
             </div>
         @endif
 
-        {{-- Tanda Tangan --}}
+        {{-- Tanda Tangan: Orang Tua (kiri) & Wali Kelas (kanan) --}}
         <div class="ttd-wrap">
             <div class="ttd-col">
-                <div class="ttd-label">Mengetahui<br>Orang Tua / Wali</div>
-                <div>
-                    <div class="ttd-garis"></div>
+                <div class="ttd-label">Orang Tua/Wali</div>
+                <div style="border-top:1.5px solid #111827;display:inline-block;min-width:140px;padding-top:4px;">
+                    <div class="ttd-name">{{ $siswa->nama_ortu ?? '____________________' }}</div>
                 </div>
-                <div class="ttd-name">{{ $siswa->nama_ortu ?? '____________________' }}</div>
-                <div class="ttd-nip">&nbsp;</div>
             </div>
-            <div class="ttd-col" style="text-align:center;">
-                <div class="ttd-label" style="text-align:center;">
+            <div class="ttd-col">
+                <div class="ttd-label" style="text-align:right;">
                     Bangkalan, {{ now()->isoFormat('D MMMM Y') }}<br>Wali Kelas
                 </div>
-                <div>
-                    <div class="ttd-garis"></div>
+                <div
+                    style="border-top:1.5px solid #111827;display:inline-block;min-width:140px;padding-top:4px;text-align:center;">
+                    <div class="ttd-name">{{ $namaWali }}</div>
+                    <div class="ttd-nip">NIP. _______________</div>
                 </div>
-                <div class="ttd-name">{{ $namaWali }}</div>
+            </div>
+        </div>
+
+        {{-- Kepala Sekolah — tengah --}}
+        <div class="ttd-kepsek">
+            <div>
+                Mengetahui,<br>
+                Kepala Sekolah
+            </div>
+            <div class="ttd-label" style="margin-bottom:52px;margin-top:4px;"></div>
+            <div
+                style="border-top:1.5px solid #111827;display:inline-block;min-width:160px;padding-top:4px;text-align:center;">
+                <div class="ttd-name">Muamar, S.Pd</div>
                 <div class="ttd-nip">NIP. _______________</div>
             </div>
         </div>
 
-        {{-- Kepala Sekolah (di bawah tengah) --}}
-        <div style="text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #e5e7eb;">
-            <div style="font-size:8.5pt;font-weight:600;color:#374151;margin-bottom:44px;">Kepala Sekolah</div>
-            <div
-                style="display:inline-block;min-width:160px;border-top:1.5px solid #111827;padding-top:5px;text-align:center;">
-                <div style="font-size:9pt;font-weight:800;color:#1e1b4b;">Anang Sudarto, ST.MT</div>
-                <div style="font-size:7.5pt;color:#9ca3af;margin-top:1px;">NIP. _______________</div>
-            </div>
+        <div class="doc-footer">
+            {{ $siswa->nama_lengkap }} · {{ $namaKelas }} ·
+            Dicetak dari e-Rapor SMKS Al Muhajirin · {{ now()->format('d F Y, H:i') }} WIB
         </div>
-
-        <div class="doc-footer">Halaman 2 dari 2 · Rapor Wali Kelas · SMKS Al Muhajirin Arosbaya · Dicetak:
-            {{ now()->format('d F Y, H:i') }} WIB</div>
-    </div>{{-- /paper halaman 2 --}}
+    </div>
 
 </body>
 

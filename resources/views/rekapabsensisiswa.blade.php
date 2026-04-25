@@ -297,7 +297,7 @@
                         <option value="">— Pilih —</option>
                         @foreach ($pembelajaranList as $p)
                             <option value="{{ $p->id }}" {{ $pembelajaran_id == $p->id ? 'selected' : '' }}>
-                                {{ $p->kelas->nama_kelas ?? '-' }} — {{ $p->mataPelajaran->nama ?? '-' }}
+                                {{ $p->kelas->nama_kelas ?? '-' }} — {{ $p->mataPelajaran->nama_mapel ?? '-' }}
                             </option>
                         @endforeach
                     </select>
@@ -307,38 +307,40 @@
 
         @if ($pembelajaran)
             {{-- Toolbar --}}
-            <div class="toolbar no-print">
-                <a href="{{ route('absensi.siswa.form', $pembelajaran->id) }}" class="btn btn-primary">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                    </svg>
-                    Isi Absensi
-                </a>
+            @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                <div class="toolbar no-print">
+                    <a href="{{ route('absensi.siswa.form', $pembelajaran->id) }}" class="btn btn-primary">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Isi Absensi
+                    </a>
 
-                <a href="{{ route('absensi.siswa.export-csv', ['pembelajaran_id' => $pembelajaran->id]) }}"
-                    class="btn btn-green">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Export CSV
-                </a>
-                <a href="{{ route('absensi.siswa.cetak-nilai', ['pembelajaran_id' => $pembelajaran->id]) }}"
-                    class="btn btn-amber" target="_blank">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Cetak PDF
-                </a>
-            </div>
+                    <a href="{{ route('absensi.siswa.export-csv', ['pembelajaran_id' => $pembelajaran->id]) }}"
+                        class="btn btn-green">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Export CSV
+                    </a>
+                    <a href="{{ route('absensi.siswa.cetak-nilai', ['pembelajaran_id' => $pembelajaran->id]) }}"
+                        class="btn btn-amber" target="_blank">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Cetak PDF
+                    </a>
+                </div>
+            @endhasanyrole
 
             {{-- Info --}}
             <div class="info-card">
                 <div class="info-item"><span class="info-label">Kelas</span><span
                         class="info-val">{{ $pembelajaran->kelas->nama_kelas ?? '-' }}</span></div>
                 <div class="info-item"><span class="info-label">Mata Pelajaran</span><span
-                        class="info-val">{{ $pembelajaran->mataPelajaran->nama ?? '-' }}</span></div>
+                        class="info-val">{{ $pembelajaran->mataPelajaran->nama_mapel ?? '-' }}</span></div>
                 <div class="info-item"><span class="info-label">Guru</span><span
                         class="info-val">{{ $pembelajaran->guru->nama ?? '-' }}</span></div>
                 <div class="info-item"><span class="info-label">Total Pertemuan</span><span

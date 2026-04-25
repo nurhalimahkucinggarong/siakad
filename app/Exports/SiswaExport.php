@@ -16,57 +16,26 @@ class SiswaExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 {
     public function collection()
     {
-        return Siswa::all();
+        return Siswa::with('kelas')->get();
     }
 
     public function headings(): array
     {
         return [
-            'niss',
-            'nisn',
-            'nama_lengkap',
-            'nama_panggilan',
-            'jenis_kelamin',
-            'tempat_tanggal_lahir',
-            'agama',
-            'kewarganegaraan',
-            'anak_ke',
-            'jumlah_saudara_kandung',
-            'jumlah_saudara_tiri',
-            'jumlah_saudara_angkat',
-            'yatim_piatu',
-            'bahasa_sehari_hari',
-            'alamat_lengkap',
-            'no_telp',
-            'tinggal_dengan',
-            'jarak_ke_sekolah',
-            'golongan_darah',
-            'penyakit_yang_pernah_diderita',
-            'kelainan_jasmani',
-            'tinggi_badan',
-            'berat_badan',
-            'tamatan_dari',
-            'tanggal_ijazah',
-            'nomor_ijazah',
-            'lama_belajar',
-            'dari_sekolah',
-            'alasan_pindah',
-            'di_kelas',
-            'bidang_keahlian',
-            'program_keahlian',
-            'jurusan',
-            'tanggal_masuk',
-            'bulan_masuk',
-            'tahun_masuk',
-            'ayah_nama',
-            'ayah_agama',
-            'ayah_kewarganegaraan',
-            'ayah_pendidikan_terakhir',
-            'ayah_pekerjaan',
-            'ayah_pengeluaran_perbulan',
-            'ayah_alamat',
-            'ayah_no_hp',
-            'ayah_status',
+            'niss', 'nisn', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin',
+            'tempat_tanggal_lahir', 'agama', 'kewarganegaraan', 'anak_ke',
+            'jumlah_saudara_kandung', 'jumlah_saudara_tiri', 'jumlah_saudara_angkat',
+            'yatim_piatu', 'bahasa_sehari_hari', 'alamat_lengkap', 'no_telp',
+            'tinggal_dengan', 'jarak_ke_sekolah', 'golongan_darah',
+            'penyakit_yang_pernah_diderita', 'kelainan_jasmani', 'tinggi_badan',
+            'berat_badan', 'tamatan_dari', 'tanggal_ijazah', 'nomor_ijazah',
+            'lama_belajar', 'dari_sekolah', 'alasan_pindah',
+            'di_kelas', // nama kelas (string) untuk kompatibilitas import
+            'bidang_keahlian', 'program_keahlian', 'jurusan',
+            'tanggal_masuk', 'bulan_masuk', 'tahun_masuk',
+            'ayah_nama', 'ayah_agama', 'ayah_kewarganegaraan',
+            'ayah_pendidikan_terakhir', 'ayah_pekerjaan', 'ayah_pengeluaran_perbulan',
+            'ayah_alamat', 'ayah_no_hp', 'ayah_status',
         ];
     }
 
@@ -102,7 +71,8 @@ class SiswaExport implements FromCollection, WithHeadings, WithMapping, WithStyl
             $siswa->lama_belajar,
             $siswa->dari_sekolah,
             $siswa->alasan_pindah,
-            $siswa->di_kelas,
+            // FIX: ambil dari relasi, fallback ke kolom di_kelas
+            $siswa->kelas->nama_kelas ?? $siswa->di_kelas,
             $siswa->bidang_keahlian,
             $siswa->program_keahlian,
             $siswa->jurusan,
@@ -129,51 +99,15 @@ class SiswaExport implements FromCollection, WithHeadings, WithMapping, WithStyl
     public function columnWidths(): array
     {
         return [
-            'A'  => 15, // niss
-            'B'  => 15, // nisn
-            'C'  => 30, // nama_lengkap
-            'D'  => 20, // nama_panggilan
-            'E'  => 15, // jenis_kelamin
-            'F'  => 25, // tempat_tanggal_lahir
-            'G'  => 15, // agama
-            'H'  => 18, // kewarganegaraan
-            'I'  => 10, // anak_ke
-            'J'  => 22, // jumlah_saudara_kandung
-            'K'  => 20, // jumlah_saudara_tiri
-            'L'  => 22, // jumlah_saudara_angkat
-            'M'  => 15, // yatim_piatu
-            'N'  => 20, // bahasa_sehari_hari
-            'O'  => 35, // alamat_lengkap
-            'P'  => 15, // no_telp
-            'Q'  => 18, // tinggal_dengan
-            'R'  => 18, // jarak_ke_sekolah
-            'S'  => 15, // golongan_darah
-            'T'  => 30, // penyakit_yang_pernah_diderita
-            'U'  => 20, // kelainan_jasmani
-            'V'  => 13, // tinggi_badan
-            'W'  => 13, // berat_badan
-            'X'  => 25, // tamatan_dari
-            'Y'  => 18, // tanggal_ijazah
-            'Z'  => 18, // nomor_ijazah
-            'AA' => 15, // lama_belajar
-            'AB' => 20, // dari_sekolah
-            'AC' => 20, // alasan_pindah
-            'AD' => 12, // di_kelas
-            'AE' => 20, // bidang_keahlian
-            'AF' => 22, // program_keahlian
-            'AG' => 15, // jurusan
-            'AH' => 15, // tanggal_masuk
-            'AI' => 13, // bulan_masuk
-            'AJ' => 12, // tahun_masuk
-            'AK' => 25, // ayah_nama
-            'AL' => 15, // ayah_agama
-            'AM' => 22, // ayah_kewarganegaraan
-            'AN' => 25, // ayah_pendidikan_terakhir
-            'AO' => 20, // ayah_pekerjaan
-            'AP' => 25, // ayah_pengeluaran_perbulan
-            'AQ' => 30, // ayah_alamat
-            'AR' => 18, // ayah_no_hp
-            'AS' => 15, // ayah_status
+            'A'  => 15, 'B'  => 15, 'C'  => 30, 'D'  => 20, 'E'  => 15,
+            'F'  => 25, 'G'  => 15, 'H'  => 18, 'I'  => 10, 'J'  => 22,
+            'K'  => 20, 'L'  => 22, 'M'  => 15, 'N'  => 20, 'O'  => 35,
+            'P'  => 15, 'Q'  => 18, 'R'  => 18, 'S'  => 15, 'T'  => 30,
+            'U'  => 20, 'V'  => 13, 'W'  => 13, 'X'  => 25, 'Y'  => 18,
+            'Z'  => 18, 'AA' => 15, 'AB' => 20, 'AC' => 20, 'AD' => 12,
+            'AE' => 20, 'AF' => 22, 'AG' => 15, 'AH' => 15, 'AI' => 13,
+            'AJ' => 12, 'AK' => 25, 'AL' => 15, 'AM' => 22, 'AN' => 25,
+            'AO' => 20, 'AP' => 25, 'AQ' => 30, 'AR' => 18, 'AS' => 15,
         ];
     }
 
@@ -186,7 +120,6 @@ class SiswaExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
                 $sheet->insertNewRowBefore(1, 3);
 
-                // Baris 1: Judul
                 $sheet->mergeCells("A1:{$lastCol}1");
                 $sheet->setCellValue('A1', 'FORM DATA SISWA');
                 $sheet->getStyle('A1')->applyFromArray([
@@ -194,9 +127,6 @@ class SiswaExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                     'alignment' => ['horizontal' => 'center', 'vertical' => 'center'],
                 ]);
 
-                // Baris 2: Kosong (sudah otomatis)
-
-                // Baris 3: Subtitle
                 $sheet->mergeCells("A3:{$lastCol}3");
                 $sheet->setCellValue('A3', 'Data diisi sesuai kolom yang tersedia');
                 $sheet->getStyle('A3')->applyFromArray([
@@ -204,7 +134,6 @@ class SiswaExport implements FromCollection, WithHeadings, WithMapping, WithStyl
                     'alignment' => ['horizontal' => 'center'],
                 ]);
 
-                // Baris 4: Header kolom
                 $sheet->getStyle("A4:{$lastCol}4")->applyFromArray([
                     'font'      => ['bold' => true],
                     'fill'      => ['fillType' => 'solid', 'startColor' => ['rgb' => 'D9E1F2']],

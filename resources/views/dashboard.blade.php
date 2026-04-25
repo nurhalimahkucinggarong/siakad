@@ -4,952 +4,206 @@
 
 @section('content')
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
 
-        .dash-wrap {
+        body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            min-height: 100vh;
-            background: #f0f4ff;
-            padding: 28px 24px 48px;
         }
 
-        /* ── Header ── */
-        .dash-header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 24px;
+        .font-mono-dm {
+            font-family: 'DM Mono', monospace;
         }
 
-        .dash-header-left p {
-            font-size: .7rem;
-            font-weight: 700;
-            letter-spacing: .12em;
-            text-transform: uppercase;
-            color: #6366f1;
-            margin-bottom: 4px;
-        }
-
-        .dash-header-left h1 {
-            font-size: 1.9rem;
-            font-weight: 800;
-            color: #1e1b4b;
-            line-height: 1.15;
-        }
-
-        .underline-bar {
-            width: 44px;
-            height: 3.5px;
-            background: linear-gradient(90deg, #6366f1, #3b82f6);
-            border-radius: 4px;
-            margin-top: 7px;
-        }
-
-        .dash-date {
-            background: white;
-            border: 1px solid #e0e7ff;
-            border-radius: 12px;
-            padding: 9px 17px;
-            font-size: .78rem;
-            font-weight: 600;
-            color: #4338ca;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 1px 4px rgba(99, 102, 241, .08);
-        }
-
-        .notif-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: white;
-            border: 1px solid #e5e7eb;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            position: relative;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
-        }
-
-        .notif-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #ef4444;
-            position: absolute;
-            top: 7px;
-            right: 7px;
-            border: 2px solid white;
-        }
-
-        /* ── Welcome Banner ── */
-        .welcome-banner {
-            background: white;
-            border: 1px solid #e0e7ff;
-            border-radius: 20px;
-            padding: 30px 34px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            overflow: hidden;
-            position: relative;
-            box-shadow: 0 2px 10px rgba(99, 102, 241, .08);
-            margin-bottom: 24px;
-        }
-
-        .welcome-banner::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #6366f1, #3b82f6, #818cf8);
-            border-radius: 20px 20px 0 0;
-        }
-
-        .wb-eyebrow {
-            font-size: .68rem;
-            font-weight: 700;
-            letter-spacing: .12em;
-            text-transform: uppercase;
-            color: #6366f1;
-            margin-bottom: 7px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .wb-eyebrow::before {
-            content: '';
-            display: inline-block;
-            width: 18px;
-            height: 2px;
-            background: linear-gradient(90deg, #6366f1, #3b82f6);
-            border-radius: 2px;
-        }
-
-        .wb-title {
-            font-size: 1.55rem;
-            font-weight: 800;
-            color: #1e1b4b;
-            line-height: 1.2;
-            margin-bottom: 5px;
-        }
-
-        .wb-title span {
+        /* Gradient text */
+        .text-gradient {
             background: linear-gradient(90deg, #6366f1, #3b82f6);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
 
-        .wb-school {
-            font-size: .9rem;
-            font-weight: 700;
-            color: #4338ca;
-            margin-bottom: 7px;
-        }
+        /* Pulse dot animation */
+        @keyframes pulse-dot {
 
-        .wb-desc {
-            font-size: .8rem;
-            color: #6b7280;
-            margin-bottom: 18px;
-            max-width: 380px;
-            line-height: 1.5;
-        }
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, .5);
+            }
 
-        .wb-badges {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .wb-badge {
-            background: #eef2ff;
-            border: 1px solid #c7d2fe;
-            border-radius: 20px;
-            padding: 5px 14px;
-            font-size: .7rem;
-            font-weight: 600;
-            color: #4338ca;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .wb-badge-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        /* ── Stat Cards ── */
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-bottom: 22px;
-        }
-
-        .stat-card {
-            background: white;
-            border-radius: 16px;
-            padding: 20px 20px 16px;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
-            position: relative;
-            overflow: hidden;
-            transition: transform .2s, box-shadow .2s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, .09);
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3.5px;
-        }
-
-        .stat-card.indigo::before {
-            background: linear-gradient(90deg, #6366f1, #818cf8);
-        }
-
-        .stat-card.blue::before {
-            background: linear-gradient(90deg, #3b82f6, #60a5fa);
-        }
-
-        .stat-card.emerald::before {
-            background: linear-gradient(90deg, #10b981, #34d399);
-        }
-
-        .stat-card.amber::before {
-            background: linear-gradient(90deg, #f59e0b, #fbbf24);
-        }
-
-        .stat-card.sky::before {
-            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-        }
-
-        .stat-card.violet::before {
-            background: linear-gradient(90deg, #7c3aed, #a78bfa);
-        }
-
-        .stat-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 12px;
-        }
-
-        .stat-card.indigo .stat-icon {
-            background: #eef2ff;
-            color: #6366f1;
-        }
-
-        .stat-card.blue .stat-icon {
-            background: #eff6ff;
-            color: #3b82f6;
-        }
-
-        .stat-card.emerald.stat-icon {
-            background: #ecfdf5;
-            color: #10b981;
-        }
-
-        .stat-card.amber .stat-icon {
-            background: #fffbeb;
-            color: #f59e0b;
-        }
-
-        .stat-card.sky .stat-icon {
-            background: #e0f2fe;
-            color: #0ea5e9;
-        }
-
-        .stat-card.violet .stat-icon {
-            background: #ede9fe;
-            color: #7c3aed;
-        }
-
-        .stat-card.emerald .stat-icon {
-            background: #ecfdf5;
-            color: #10b981;
-        }
-
-        .stat-card.amber .stat-icon {
-            background: #fffbeb;
-            color: #f59e0b;
-        }
-
-        .stat-card.sky .stat-icon {
-            background: #e0f2fe;
-            color: #0ea5e9;
-        }
-
-        .stat-card.violet .stat-icon {
-            background: #ede9fe;
-            color: #7c3aed;
-        }
-
-        .stat-label {
-            font-size: .67rem;
-            font-weight: 700;
-            letter-spacing: .07em;
-            text-transform: uppercase;
-            color: #9ca3af;
-            margin-bottom: 3px;
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 800;
-            color: #111827;
-            line-height: 1;
-        }
-
-        .stat-sub {
-            font-size: .72rem;
-            color: #6b7280;
-            margin-top: 5px;
-        }
-
-        .prog-bar {
-            background: #f3f4f6;
-            border-radius: 4px;
-            height: 4px;
-            overflow: hidden;
-            margin-top: 8px;
-        }
-
-        .prog-fill {
-            height: 100%;
-            border-radius: 4px;
-        }
-
-        /* ── Quick Actions ── */
-        .quick-actions {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 22px;
-            flex-wrap: wrap;
-        }
-
-        .qa-btn {
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 9px 16px;
-            font-size: .76rem;
-            font-weight: 700;
-            color: #374151;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            cursor: pointer;
-            transition: all .15s;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, .04);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            text-decoration: none;
-        }
-
-        .qa-btn:hover {
-            border-color: #6366f1;
-            color: #6366f1;
-            background: #f5f3ff;
-        }
-
-        .qa-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-        }
-
-        /* ── Main Grid ── */
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1fr 310px;
-            gap: 20px;
-        }
-
-        @media(max-width:1024px) {
-            .main-grid {
-                grid-template-columns: 1fr;
+            50% {
+                box-shadow: 0 0 0 5px rgba(239, 68, 68, 0);
             }
         }
 
-        /* ── Panel ── */
-        .panel {
-            background: white;
-            border-radius: 16px;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
-            overflow: hidden;
+        .animate-pulse-dot {
+            animation: pulse-dot 2.2s infinite;
         }
 
-        .panel-head {
-            padding: 16px 20px 13px;
-            border-bottom: 1px solid #f3f4f6;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        /* Notification panel slide */
+        @keyframes notifSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
-        .panel-title {
-            font-size: .85rem;
-            font-weight: 700;
-            color: #1e1b4b;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .notif-slide {
+            animation: notifSlide .18s cubic-bezier(.34, 1.4, .64, 1);
         }
 
-        .panel-title-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #6366f1, #3b82f6);
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
 
-        .panel-link {
-            font-size: .72rem;
-            font-weight: 600;
-            color: #6366f1;
-            text-decoration: none;
-            padding: 4px 10px;
-            border-radius: 8px;
-            background: #eef2ff;
-            transition: background .15s;
+        ::-webkit-scrollbar-track {
+            background: #f0f4ff;
         }
 
-        .panel-link:hover {
-            background: #e0e7ff;
+        ::-webkit-scrollbar-thumb {
+            background: #c7d2fe;
+            border-radius: 3px;
         }
 
-        /* ── Table ── */
-        .siswa-table {
-            width: 100%;
-            border-collapse: collapse;
+        /* Stat card accent bar */
+        .stat-top-indigo::before {
+            content: '';
+            position: absolute;
+            inset-x: 0;
+            top: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #818cf8);
+            border-radius: 16px 16px 0 0;
         }
 
-        .siswa-table th {
-            font-size: .65rem;
-            font-weight: 700;
-            letter-spacing: .06em;
-            text-transform: uppercase;
-            color: #9ca3af;
-            padding: 9px 16px;
-            text-align: left;
-            background: #f9fafb;
-            border-bottom: 1px solid #f3f4f6;
+        .stat-top-blue::before {
+            content: '';
+            position: absolute;
+            inset-x: 0;
+            top: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            border-radius: 16px 16px 0 0;
         }
 
-        .siswa-table td {
-            padding: 11px 16px;
-            font-size: .8rem;
-            color: #374151;
-            border-bottom: 1px solid #f9fafb;
-            vertical-align: middle;
+        .stat-top-emerald::before {
+            content: '';
+            position: absolute;
+            inset-x: 0;
+            top: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            border-radius: 16px 16px 0 0;
         }
 
-        .siswa-table tr:last-child td {
-            border-bottom: none;
+        .stat-top-amber::before {
+            content: '';
+            position: absolute;
+            inset-x: 0;
+            top: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            border-radius: 16px 16px 0 0;
         }
 
-        .siswa-table tbody tr:hover td {
-            background: #f9fafb;
+        .stat-top-sky::before {
+            content: '';
+            position: absolute;
+            inset-x: 0;
+            top: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+            border-radius: 16px 16px 0 0;
         }
 
-        .avatar {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: .74rem;
-            font-weight: 700;
-            color: white;
-            flex-shrink: 0;
+        .stat-top-violet::before {
+            content: '';
+            position: absolute;
+            inset-x: 0;
+            top: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            border-radius: 16px 16px 0 0;
         }
 
-        .avatar-l {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        .stat-top-pink::before {
+            content: '';
+            position: absolute;
+            inset-x: 0;
+            top: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ec4899, #f472b6);
+            border-radius: 16px 16px 0 0;
         }
 
-        .avatar-p {
-            background: linear-gradient(135deg, #ec4899, #f43f5e);
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 2px 9px;
-            border-radius: 20px;
-            font-size: .67rem;
-            font-weight: 600;
-        }
-
-        .badge-l {
-            background: #eef2ff;
-            color: #6366f1;
-        }
-
-        .badge-p {
-            background: #fdf2f8;
-            color: #db2777;
-        }
-
-        /* ── Chart ── */
-        .chart-wrap {
-            padding: 18px 20px;
-        }
-
-        .chart-bars {
-            display: flex;
-            align-items: flex-end;
-            gap: 6px;
-            height: 120px;
-            margin-top: 10px;
-        }
-
-        .bar-group {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-        }
-
-        .bar {
-            width: 100%;
-            border-radius: 5px 5px 0 0;
-            transition: opacity .2s;
-            min-height: 4px;
-        }
-
-        .bar:hover {
-            opacity: .75;
-        }
-
-        .bar-label {
-            font-size: .62rem;
-            font-weight: 600;
-            color: #9ca3af;
-            text-align: center;
-            margin-top: 3px;
-        }
-
-        .bar-value {
-            font-size: .62rem;
-            font-weight: 700;
-            color: #6366f1;
-        }
-
-        /* ── Kelas List ── */
-        .kelas-list {
-            padding: 4px 0;
-        }
-
-        .kelas-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 11px 20px;
-            border-bottom: 1px solid #f9fafb;
-            transition: background .15s;
-        }
-
-        .kelas-item:last-child {
-            border-bottom: none;
-        }
-
-        .kelas-item:hover {
-            background: #f9fafb;
-        }
-
-        .kelas-name {
-            font-size: .82rem;
-            font-weight: 700;
-            color: #1e1b4b;
-        }
-
-        .kelas-jurusan {
-            font-size: .68rem;
-            color: #9ca3af;
-            margin-top: 1px;
-        }
-
-        .kelas-count {
-            font-size: .74rem;
-            font-weight: 700;
-            color: #6366f1;
-            background: #eef2ff;
-            padding: 3px 10px;
-            border-radius: 20px;
-        }
-
-        /* ── Jadwal Hari Ini ── */
-        .jadwal-today-wrap {
-            padding: 4px 0;
-        }
-
-        .jadwal-today-kelas {
-            margin: 0 12px 10px;
-            border: 1px solid #e0e7ff;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .jt-kelas-head {
-            background: linear-gradient(135deg, #eef2ff, #e0e7ff);
-            padding: 8px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .jt-kelas-name {
-            font-size: .78rem;
-            font-weight: 800;
-            color: #3730a3;
-        }
-
-        .jt-kelas-ct {
-            font-size: .68rem;
-            font-weight: 700;
-            color: #6366f1;
-            background: rgba(99, 102, 241, .12);
-            padding: 2px 8px;
-            border-radius: 10px;
-        }
-
-        .jt-slot {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 7px 14px;
-            border-top: 1px solid #f1f5f9;
-            font-size: .76rem;
-            transition: background .1s;
-        }
-
-        .jt-slot:hover {
-            background: #f9fafb;
-        }
-
-        .jt-jp {
-            font-size: .68rem;
-            font-weight: 700;
-            color: #6366f1;
-            width: 28px;
-            flex-shrink: 0;
-        }
-
-        .jt-jam {
-            font-size: .65rem;
-            color: #9ca3af;
-            width: 80px;
-            flex-shrink: 0;
-        }
-
-        .jt-mapel {
-            font-weight: 700;
-            color: #1e1b4b;
-            flex: 1;
-            font-size: .76rem;
-        }
-
-        .jt-guru {
-            font-size: .68rem;
-            color: #6b7280;
-        }
-
-        /* ── Section head ── */
-        .menu-section {
-            margin-top: 26px;
-        }
-
-        .section-head {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .section-bar {
-            width: 4px;
-            height: 20px;
-            background: linear-gradient(180deg, #6366f1, #3b82f6);
-            border-radius: 4px;
-        }
-
-        .section-title {
-            font-size: .9rem;
-            font-weight: 800;
-            color: #1e1b4b;
-            margin: 0;
-        }
-
-        .section-sub {
-            font-size: .68rem;
-            color: #9ca3af;
-            font-weight: 500;
-        }
-
-        /* ── Menu Nav ── */
-        .menu-nav-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 16px;
-        }
-
-        .menu-nav-card {
-            background: white;
-            border-radius: 18px;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
-            padding: 22px 24px;
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            text-decoration: none;
-            transition: transform .2s, box-shadow .2s, border-color .2s;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .menu-nav-card::after {
+        /* Nav card left accent */
+        .nav-card-accent::before {
             content: '';
             position: absolute;
             left: 0;
             top: 0;
             bottom: 0;
-            width: 4px;
-            background: var(--card-color);
-            border-radius: 18px 0 0 18px;
+            width: 3px;
+            background: var(--card-color, #6366f1);
+            border-radius: 16px 0 0 16px;
             opacity: 0;
             transition: opacity .2s;
         }
 
-        .menu-nav-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, .11);
-            border-color: var(--card-color);
-        }
-
-        .menu-nav-card:hover::after {
+        .nav-card-accent:hover::before {
             opacity: 1;
         }
 
-        .menu-nav-icon {
-            width: 62px;
-            height: 62px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .menu-nav-title {
-            font-size: .95rem;
-            font-weight: 700;
-            color: #111827;
-            margin-bottom: 4px;
-        }
-
-        .menu-nav-desc {
-            font-size: .78rem;
-            color: #9ca3af;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .menu-nav-arrow {
-            font-size: 1.1rem;
-            color: #d1d5db;
-            transition: color .2s, transform .2s;
-            flex-shrink: 0;
-        }
-
-        .menu-nav-card:hover .menu-nav-arrow {
-            color: var(--card-color);
-            transform: translateX(4px);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 30px 16px;
-            color: #9ca3af;
-            font-size: .8rem;
-        }
-
-        /* ── Notifikasi Dropdown ── */
-        .notif-wrapper {
-            position: relative;
-        }
-
-        .notif-dropdown {
-            display: none;
+        /* Banner top line */
+        .banner-top::after {
+            content: '';
             position: absolute;
-            top: calc(100% + 10px);
+            top: 0;
+            left: 0;
             right: 0;
-            width: 340px;
-            background: white;
-            border: 1px solid #e0e7ff;
-            border-radius: 16px;
-            box-shadow: 0 12px 40px rgba(99, 102, 241, .15);
-            z-index: 999;
-            overflow: hidden;
-            animation: notifFadeIn .18s ease;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #6366f1, #3b82f6, transparent);
+            border-radius: 20px 20px 0 0;
         }
 
-        @keyframes notifFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-6px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        /* Progress fills */
+        .prog-indigo {
+            background: linear-gradient(90deg, #6366f1, #818cf8);
         }
 
-        .notif-dropdown.open {
-            display: block;
+        .prog-blue {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
         }
 
-        .notif-dd-head {
-            padding: 14px 16px 10px;
-            border-bottom: 1px solid #f3f4f6;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        .prog-emerald {
+            background: linear-gradient(90deg, #10b981, #34d399);
         }
 
-        .notif-dd-title {
-            font-size: .82rem;
-            font-weight: 800;
-            color: #1e1b4b;
+        .prog-amber {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
         }
 
-        .notif-dd-badge {
-            background: #6366f1;
-            color: white;
-            font-size: .65rem;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 20px;
+        .prog-sky {
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
         }
 
-        .notif-dd-body {
-            max-height: 360px;
-            overflow-y: auto;
+        .prog-violet {
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
         }
 
-        /* ── Notif item sebagai link ── */
-        a.notif-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 11px;
-            padding: 12px 16px;
-            border-bottom: 1px solid #f9fafb;
-            transition: background .1s;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        a.notif-item:last-child {
-            border-bottom: none;
-        }
-
-        a.notif-item:hover {
-            background: #f5f3ff;
-        }
-
-        .notif-item-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .notif-item-title {
-            font-size: .78rem;
-            font-weight: 700;
-            color: #111827;
-            margin-bottom: 2px;
-        }
-
-        .notif-item-desc {
-            font-size: .68rem;
-            color: #6b7280;
-        }
-
-        .notif-item-time {
-            font-size: .63rem;
-            color: #9ca3af;
-            margin-top: 3px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .notif-item-menu {
-            font-size: .62rem;
-            font-weight: 600;
-            color: #6366f1;
-            background: #eef2ff;
-            padding: 1px 7px;
-            border-radius: 10px;
-            margin-left: auto;
-            white-space: nowrap;
-            align-self: flex-start;
-            margin-top: 2px;
-        }
-
-        .notif-dd-empty {
-            text-align: center;
-            padding: 28px 16px;
-            font-size: .78rem;
-            color: #9ca3af;
-        }
-
-        .notif-dd-footer {
-            padding: 10px 16px;
-            border-top: 1px solid #f3f4f6;
-            text-align: center;
-        }
-
-        .notif-dd-footer a {
-            font-size: .73rem;
-            font-weight: 700;
-            color: #6366f1;
-            text-decoration: none;
+        .prog-pink {
+            background: linear-gradient(90deg, #ec4899, #f472b6);
         }
     </style>
 
-    {{-- ── Feather Icons SVG Sprite (inline, ringan) ── --}}
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    {{-- SVG Sprite --}}
+    <svg xmlns="http://www.w3.org/2000/svg" class="hidden">
         <symbol id="fi-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
@@ -963,18 +217,6 @@
             <line x1="8" y1="2" x2="8" y2="6" />
             <line x1="3" y1="10" x2="21" y2="10" />
         </symbol>
-        <symbol id="fi-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" />
-            <rect x="14" y="3" width="7" height="7" />
-            <rect x="14" y="14" width="7" height="7" />
-            <rect x="3" y="14" width="7" height="7" />
-        </symbol>
-        <symbol id="fi-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2" />
-            <rect x="8" y="2" width="8" height="4" rx="1" />
-        </symbol>
         <symbol id="fi-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
@@ -985,80 +227,152 @@
             <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
             <path d="M13.73 21a2 2 0 01-3.46 0" />
         </symbol>
+        <symbol id="fi-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+        </symbol>
+        <symbol id="fi-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </symbol>
     </svg>
 
-    <div class="dash-wrap">
+    <div class="max-w-screen-xl mx-auto px-7 pb-16 pt-7 relative">
 
-        {{-- Header --}}
-        <div class="dash-header">
-            <div class="dash-header-left">
-                <p>Sistem Informasi Akademik</p>
-                <h1>Dashboard</h1>
-                <div class="underline-bar"></div>
+        {{-- Background glow --}}
+        <div class="fixed -top-28 -left-20 w-[500px] h-[500px] rounded-full pointer-events-none z-0"
+            style="background:radial-gradient(circle,rgba(99,102,241,.08) 0%,transparent 70%)"></div>
+
+        {{-- ══ HEADER ══ --}}
+        <div class="flex items-start justify-between flex-wrap gap-3.5 mb-7 relative z-10">
+            <div>
+                <div
+                    class="flex items-center gap-2 font-mono-dm text-[.62rem] font-bold tracking-[.18em] uppercase text-indigo-500 mb-1.5">
+                    <span class="inline-block w-5 h-px bg-indigo-500 opacity-70 rounded"></span>
+                    Sistem Informasi Akademik
+                </div>
+                <h1 class="text-[2.1rem] font-extrabold text-gray-900 tracking-tight leading-tight">
+                    Dash<span class="text-gradient">board</span>
+                </h1>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
+            <div class="flex items-center gap-2.5">
 
-                {{-- ── Tombol Notifikasi + Dropdown ── --}}
-                <div class="notif-wrapper">
-                    <div class="notif-btn" id="notifBtn" onclick="toggleNotif()">
+                {{-- Role Badge --}}
+                @php $roleClass = Auth::user()->getRoleNames()->first() ?? 'admin'; @endphp
+                @php
+                    $roleStyles = [
+                        'admin' => 'bg-indigo-50 text-indigo-600 border-indigo-300',
+                        'guru' => 'bg-blue-50 text-blue-600 border-blue-300',
+                        'wali_kelas' => 'bg-emerald-50 text-emerald-600 border-emerald-300',
+                        'kepala_sekolah' => 'bg-amber-50 text-amber-600 border-amber-300',
+                        'wali_murid' => 'bg-pink-50 text-pink-600 border-pink-300',
+                    ];
+                    $rs = $roleStyles[$roleClass] ?? 'bg-indigo-50 text-indigo-600 border-indigo-300';
+                @endphp
+                <div
+                    class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-mono-dm text-[.68rem] font-bold border {{ $rs }}">
+                    ● {{ ucwords(str_replace('_', ' ', $roleClass)) }}
+                </div>
+
+                {{-- Notification --}}
+                <div class="relative" id="notifWrapper">
+                    <button onclick="toggleNotif(event)" id="notifBtn" title="Notifikasi"
+                        class="w-9 h-9 rounded-xl bg-white border flex items-center justify-center cursor-pointer relative transition-all duration-200
+                               {{ isset($notifikasi) && $notifikasi->count() > 0
+                                   ? 'border-red-300 text-red-500'
+                                   : 'border-indigo-200 text-gray-400 hover:border-indigo-400 hover:text-indigo-500 hover:bg-indigo-50' }}
+                               shadow-sm">
                         <svg width="16" height="16">
                             <use href="#fi-bell" />
                         </svg>
                         @if (isset($notifikasi) && $notifikasi->count() > 0)
-                            <div class="notif-dot"></div>
+                            <span
+                                class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-red-500 border-2 border-white animate-pulse-dot"></span>
                         @endif
-                    </div>
+                    </button>
 
-                    <div class="notif-dropdown" id="notifDropdown">
-                        <div class="notif-dd-head">
-                            <span class="notif-dd-title">Notifikasi</span>
+                    {{-- Notification Panel --}}
+                    <div id="notifPanel"
+                        class="hidden fixed w-[340px] bg-white border border-indigo-100 rounded-2xl z-[99999] overflow-hidden notif-slide"
+                        style="box-shadow:0 20px 50px rgba(30,27,75,.18),0 0 0 1px rgba(99,102,241,.07)">
+                        <div class="px-4 py-3 border-b border-indigo-50 flex items-center justify-between"
+                            style="background:linear-gradient(135deg,rgba(30,27,75,.04) 0%,transparent 100%)">
+                            <div class="flex items-center gap-1.5 text-[.78rem] font-extrabold text-gray-900">
+                                <span
+                                    class="inline-block w-0.5 h-3.5 rounded bg-gradient-to-b from-indigo-500 to-blue-500"></span>
+                                Notifikasi
+                            </div>
                             @if (isset($notifikasi) && $notifikasi->count() > 0)
-                                <span class="notif-dd-badge">{{ $notifikasi->count() }} item</span>
+                                <span class="font-mono-dm text-[.6rem] font-bold text-white px-2 py-0.5 rounded-full"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)">
+                                    {{ $notifikasi->count() }} baru
+                                </span>
                             @endif
                         </div>
-                        <div class="notif-dd-body">
+                        <div class="max-h-[360px] overflow-y-auto">
                             @if (isset($notifikasi) && $notifikasi->count() > 0)
                                 @foreach ($notifikasi as $n)
-                                    {{-- ✅ Tiap notif sekarang <a> yang bisa diklik --}}
-                                    <a href="{{ $n['route'] }}" class="notif-item">
-                                        <div class="notif-item-icon"
+                                    <a href="{{ $n['route'] }}"
+                                        class="flex items-start gap-2.5 px-4 py-2.5 border-b border-indigo-50 hover:bg-indigo-50/50 transition-colors duration-100 relative group no-underline"
+                                        style="--item-color:{{ $n['color'] }}">
+                                        <span
+                                            class="absolute left-0 top-3 bottom-3 w-0.5 rounded-r opacity-0 group-hover:opacity-100 transition-opacity"
+                                            style="background:{{ $n['color'] }}"></span>
+                                        <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
                                             style="background:{{ $n['bg'] }};color:{{ $n['color'] }}">
-                                            <svg width="16" height="16">
+                                            <svg width="15" height="15">
                                                 <use href="#fi-{{ $n['icon'] }}" />
                                             </svg>
                                         </div>
-                                        <div style="flex:1;min-width:0">
-                                            <div class="notif-item-title">{{ $n['title'] }}</div>
-                                            <div class="notif-item-desc">{{ $n['desc'] }}</div>
-                                            <div class="notif-item-time">
-                                                <svg width="10" height="10">
-                                                    <use href="#fi-bell" />
-                                                </svg>
-                                                {{ $n['time'] }}
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-[.74rem] font-bold text-gray-900 truncate mb-0.5">
+                                                {{ $n['title'] }}</div>
+                                            <div class="text-[.66rem] text-gray-600 leading-snug mb-1">{{ $n['desc'] }}
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <span
+                                                    class="flex items-center gap-0.5 font-mono-dm text-[.6rem] text-gray-400">
+                                                    <svg width="9" height="9">
+                                                        <use href="#fi-bell" />
+                                                    </svg>
+                                                    {{ $n['time'] }}
+                                                </span>
+                                                <span
+                                                    class="font-mono-dm text-[.58rem] font-bold px-1.5 py-px rounded-lg bg-indigo-50 text-indigo-500 border border-indigo-100">
+                                                    {{ $n['menu'] }}
+                                                </span>
                                             </div>
                                         </div>
-                                        <span class="notif-item-menu">{{ $n['menu'] }}</span>
                                     </a>
                                 @endforeach
                             @else
-                                <div class="notif-dd-empty">
-                                    <svg width="32" height="32"
-                                        style="margin:0 auto 8px;display:block;color:#c7d2fe">
-                                        <use href="#fi-bell" />
-                                    </svg>
-                                    Semua beres, tidak ada notifikasi
+                                <div class="py-9 text-center">
+                                    <div
+                                        class="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mx-auto mb-2.5 text-gray-400">
+                                        <svg width="20" height="20">
+                                            <use href="#fi-bell" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-[.75rem] text-gray-400 font-medium">Semua sudah tertangani</p>
                                 </div>
                             @endif
                         </div>
-                        <div class="notif-dd-footer">
-                            <a href="{{ route('aktivitas.index') }}">Lihat semua aktivitas →</a>
+                        <div class="px-4 py-2 border-t border-indigo-50 bg-indigo-50/30">
+                            <a href="{{ route('aktivitas.index') }}"
+                                class="flex items-center justify-center gap-1.5 text-[.7rem] font-bold text-indigo-500 no-underline px-2 py-1.5 rounded-lg hover:bg-indigo-100/60 transition-colors">
+                                <svg width="12" height="12">
+                                    <use href="#fi-check" />
+                                </svg>
+                                Lihat semua aktivitas
+                            </a>
                         </div>
                     </div>
                 </div>
-                {{-- ── End Notifikasi ── --}}
 
-                <div class="dash-date">
-                    <svg width="14" height="14">
+                <div
+                    class="flex items-center gap-2 font-mono-dm text-[.72rem] font-semibold text-blue-500 bg-white border border-indigo-200 rounded-xl px-4 py-2 shadow-sm">
+                    <svg width="13" height="13">
                         <use href="#fi-calendar" />
                     </svg>
                     {{ \Carbon\Carbon::now()->isoFormat('dddd, D MMMM Y') }}
@@ -1066,571 +380,1170 @@
             </div>
         </div>
 
-        {{-- Welcome Banner --}}
-        <div class="welcome-banner">
-            <div style="flex:1;z-index:1;">
-                <div class="wb-eyebrow">Sistem Informasi Akademik</div>
-                <div class="wb-title">Selamat <span>Datang</span></div>
-                <div class="wb-school">SMKS AL-Muhajirin</div>
-                <div class="wb-desc">Pantau dan kelola seluruh data akademik sekolah dengan mudah</div>
-                <div class="wb-badges">
-                    <div class="wb-badge"><span class="wb-badge-dot" style="background:#6366f1"></span>Tahun Ajaran
-                        {{ $tahun }}/{{ $tahun + 1 }}</div>
-                    <div class="wb-badge"><span class="wb-badge-dot" style="background:#3b82f6"></span>Semester
-                        {{ ucfirst($semester) }}</div>
-                    <div class="wb-badge"><span class="wb-badge-dot"
-                            style="background:#10b981"></span>{{ $today }}</div>
+        {{-- ══ WELCOME BANNER ══ --}}
+        <div
+            class="bg-white border border-indigo-100 rounded-2xl px-9 py-8 flex items-center justify-between overflow-hidden relative mb-7 z-[1] shadow-[0_4px_24px_rgba(99,102,241,.08)] banner-top">
+            <div class="absolute inset-0 pointer-events-none"
+                style="background:radial-gradient(ellipse at 80% 50%,rgba(99,102,241,.05) 0%,transparent 60%)"></div>
+            <div class="flex-1 z-[1]">
+                <div
+                    class="flex items-center gap-2 font-mono-dm text-[.6rem] font-bold tracking-[.16em] uppercase text-indigo-500 mb-2">
+                    <span class="inline-block w-4 h-px bg-indigo-500 rounded"></span>
+                    Selamat Datang
+                </div>
+                @hasrole('admin')
+                    <div class="text-[1.7rem] font-extrabold text-gray-900 tracking-tight leading-tight mb-1">Panel <span
+                            class="text-gradient">Administrator</span></div>
+                    <div class="text-[.9rem] font-bold text-blue-500 mb-2">SMKS AL-Muhajirin</div>
+                    <div class="text-[.78rem] text-gray-500 mb-5 max-w-sm leading-relaxed">Kelola seluruh data akademik,
+                        pengguna, dan konfigurasi sistem sekolah.</div>
+                @endhasrole
+                @hasrole('guru')
+                    <div class="text-[1.7rem] font-extrabold text-gray-900 tracking-tight leading-tight mb-1">Halo, <span
+                            class="text-gradient">{{ Auth::user()->name }}</span></div>
+                    <div class="text-[.9rem] font-bold text-blue-500 mb-2">SMKS AL-Muhajirin</div>
+                    <div class="text-[.78rem] text-gray-500 mb-5 max-w-sm leading-relaxed">Pantau jadwal mengajar, input
+                        absensi, dan kelola nilai siswa Anda.</div>
+                @endhasrole
+                @hasrole('wali_kelas')
+                    <div class="text-[1.7rem] font-extrabold text-gray-900 tracking-tight leading-tight mb-1">Wali Kelas —
+                        <span class="text-gradient">{{ $kelasWali->nama_kelas ?? '-' }}</span></div>
+                    <div class="text-[.9rem] font-bold text-blue-500 mb-2">SMKS AL-Muhajirin</div>
+                    <div class="text-[.78rem] text-gray-500 mb-5 max-w-sm leading-relaxed">Kelola data, absensi, dan raport
+                        untuk kelas yang Anda ampu.</div>
+                @endhasrole
+                @hasrole('kepala_sekolah')
+                    <div class="text-[1.7rem] font-extrabold text-gray-900 tracking-tight leading-tight mb-1">Dashboard <span
+                            class="text-gradient">Kepala Sekolah</span></div>
+                    <div class="text-[.9rem] font-bold text-blue-500 mb-2">SMKS AL-Muhajirin</div>
+                    <div class="text-[.78rem] text-gray-500 mb-5 max-w-sm leading-relaxed">Pantau seluruh aktivitas akademik
+                        dan statistik sekolah secara real-time.</div>
+                @endhasrole
+                @hasrole('wali_murid')
+                    <div class="text-[1.7rem] font-extrabold text-gray-900 tracking-tight leading-tight mb-1">Halo, <span
+                            class="text-gradient">{{ Auth::user()->name }}</span></div>
+                    <div class="text-[.9rem] font-bold text-blue-500 mb-2">SMKS AL-Muhajirin</div>
+                    <div class="text-[.78rem] text-gray-500 mb-5 max-w-sm leading-relaxed">Pantau perkembangan akademik,
+                        absensi, dan nilai anak Anda.</div>
+                @endhasrole
+                <div class="flex gap-2 flex-wrap mt-4">
+                    <div
+                        class="flex items-center gap-1.5 font-mono-dm text-[.66rem] font-semibold text-gray-800 bg-indigo-50/60 border border-indigo-100 rounded-full px-3.5 py-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 inline-block"></span>T.A.
+                        {{ $tahun }}/{{ $tahun + 1 }}
+                    </div>
+                    <div
+                        class="flex items-center gap-1.5 font-mono-dm text-[.66rem] font-semibold text-gray-800 bg-indigo-50/60 border border-indigo-100 rounded-full px-3.5 py-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span>Semester
+                        {{ ucfirst($semester) }}
+                    </div>
+                    <div
+                        class="flex items-center gap-1.5 font-mono-dm text-[.66rem] font-semibold text-gray-800 bg-indigo-50/60 border border-indigo-100 rounded-full px-3.5 py-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>{{ $today }}
+                    </div>
                 </div>
             </div>
-            <div style="flex-shrink:0;margin-left:28px;z-index:1;">
-                <svg width="155" height="138" viewBox="0 0 170 150" fill="none">
-                    <circle cx="85" cy="75" r="62" stroke="#e0e7ff" stroke-width="1.5"
-                        stroke-dasharray="4 4" />
-                    <circle cx="85" cy="75" r="48" fill="#eef2ff" opacity=".5" />
-                    <ellipse cx="85" cy="62" rx="38" ry="9" fill="#6366f1"
-                        opacity=".15" />
-                    <ellipse cx="85" cy="60" rx="38" ry="9" fill="#4338ca" />
+            <div class="flex-shrink-0 ml-7 z-[1] opacity-85 hidden sm:block">
+                <svg width="150" height="130" viewBox="0 0 170 150" fill="none">
+                    <circle cx="85" cy="75" r="62" stroke="rgba(99,102,241,.2)" stroke-width="1"
+                        stroke-dasharray="3 5" />
+                    <circle cx="85" cy="75" r="48" fill="rgba(99,102,241,.04)" />
+                    <ellipse cx="85" cy="62" rx="38" ry="9" fill="rgba(99,102,241,.15)" />
+                    <ellipse cx="85" cy="60" rx="38" ry="9" fill="#6366f1"
+                        opacity=".7" />
                     <rect x="62" y="37" width="46" height="28" rx="5" fill="#6366f1" />
-                    <rect x="66" y="41" width="20" height="3" rx="1.5" fill="white" opacity=".25" />
-                    <rect x="52" y="90" width="66" height="11" rx="3" fill="#818cf8" />
-                    <rect x="48" y="102" width="74" height="11" rx="3" fill="#6366f1" />
-                    <rect x="44" y="114" width="82" height="11" rx="3" fill="#4338ca" />
+                    <rect x="66" y="41" width="20" height="3" rx="1.5" fill="white" opacity=".2" />
+                    <rect x="52" y="90" width="66" height="11" rx="3" fill="rgba(99,102,241,.4)" />
+                    <rect x="48" y="102" width="74" height="11" rx="3" fill="rgba(99,102,241,.55)" />
+                    <rect x="44" y="114" width="82" height="11" rx="3" fill="rgba(99,102,241,.7)" />
                 </svg>
             </div>
         </div>
 
-        {{-- Stat Cards --}}
-        <div class="stat-grid">
-            <div class="stat-card indigo">
-                <div class="stat-icon">
-                    <svg width="20" height="20">
-                        <use href="#fi-users" />
-                    </svg>
-                </div>
-                <div class="stat-label">Total Siswa</div>
-                <div class="stat-value">{{ $totalSiswa }}</div>
-                <div class="stat-sub">Terdaftar di sekolah</div>
-                <div class="prog-bar">
-                    <div class="prog-fill" style="width:78%;background:linear-gradient(90deg,#6366f1,#818cf8)"></div>
-                </div>
-            </div>
+        {{-- ══ STAT CARDS ══ --}}
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 mb-6 relative z-[1]">
 
-            <div class="stat-card blue">
-                <div class="stat-icon">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                        viewBox="0 0 24 24">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                        <polyline points="9 22 9 12 15 12 15 22" />
-                    </svg>
-                </div>
-                <div class="stat-label">Total Kelas</div>
-                <div class="stat-value">{{ $totalKelas }}</div>
-                <div class="stat-sub">Kelas aktif</div>
-                <div class="prog-bar">
-                    <div class="prog-fill" style="width:60%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div>
-                </div>
-            </div>
+            @php
+                /* helper: stat card HTML */
+                function statCard($color, $iconId, $label, $value, $sub, $progPct, $sm = false)
+                {
+                    $colors = [
+                        'indigo' => [
+                            'icon' => 'bg-indigo-100 text-indigo-500',
+                            'top' => 'stat-top-indigo',
+                            'prog' => 'prog-indigo',
+                        ],
+                        'blue' => [
+                            'icon' => 'bg-blue-100 text-blue-500',
+                            'top' => 'stat-top-blue',
+                            'prog' => 'prog-blue',
+                        ],
+                        'emerald' => [
+                            'icon' => 'bg-emerald-100 text-emerald-500',
+                            'top' => 'stat-top-emerald',
+                            'prog' => 'prog-emerald',
+                        ],
+                        'amber' => [
+                            'icon' => 'bg-amber-100 text-amber-500',
+                            'top' => 'stat-top-amber',
+                            'prog' => 'prog-amber',
+                        ],
+                        'sky' => ['icon' => 'bg-sky-100 text-sky-500', 'top' => 'stat-top-sky', 'prog' => 'prog-sky'],
+                        'violet' => [
+                            'icon' => 'bg-violet-100 text-violet-500',
+                            'top' => 'stat-top-violet',
+                            'prog' => 'prog-violet',
+                        ],
+                        'pink' => [
+                            'icon' => 'bg-pink-100 text-pink-500',
+                            'top' => 'stat-top-pink',
+                            'prog' => 'prog-pink',
+                        ],
+                    ];
+                    $c = $colors[$color];
+                    $valClass = $sm ? 'text-[1.3rem]' : 'text-[2.1rem]';
+                }
+            @endphp
 
-            <div class="stat-card emerald">
-                <div class="stat-icon">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                        viewBox="0 0 24 24">
-                        <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
-                        <circle cx="9" cy="7" r="4" />
-                        <line x1="19" y1="8" x2="19" y2="14" />
-                        <line x1="22" y1="11" x2="16" y2="11" />
-                    </svg>
-                </div>
-                <div class="stat-label">Siswa Laki-laki</div>
-                <div class="stat-value">{{ $totalLaki }}</div>
-                <div class="stat-sub">Dari total siswa</div>
-                <div class="prog-bar">
-                    <div class="prog-fill"
-                        style="width:{{ $totalSiswa > 0 ? round(($totalLaki / $totalSiswa) * 100) : 0 }}%;background:linear-gradient(90deg,#10b981,#34d399)">
+            @hasanyrole('admin|guru|kepala_sekolah')
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(99,102,241,.12)] hover:border-indigo-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-indigo">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-indigo-100 text-indigo-500">
+                        <svg width="20" height="20">
+                            <use href="#fi-users" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Total Siswa
+                    </div>
+                    <div class="text-[2.1rem] font-extrabold text-gray-900 leading-none tracking-tighter">{{ $totalSiswa }}
+                    </div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">Terdaftar di sekolah</div>
+                    <div class="mt-2.5 h-0.5 rounded bg-indigo-50 overflow-hidden">
+                        <div class="h-full rounded prog-indigo" style="width:78%"></div>
                     </div>
                 </div>
-            </div>
+            @endhasanyrole
 
-            <div class="stat-card amber">
-                <div class="stat-icon">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                        viewBox="0 0 24 24">
-                        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                    </svg>
-                </div>
-                <div class="stat-label">Siswa Perempuan</div>
-                <div class="stat-value">{{ $totalPerempuan }}</div>
-                <div class="stat-sub">Dari total siswa</div>
-                <div class="prog-bar">
-                    <div class="prog-fill"
-                        style="width:{{ $totalSiswa > 0 ? round(($totalPerempuan / $totalSiswa) * 100) : 0 }}%;background:linear-gradient(90deg,#f59e0b,#fbbf24)">
+            @hasrole('wali_murid')
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(236,72,153,.12)] hover:border-pink-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-pink">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-pink-100 text-pink-500">
+                        <svg width="20" height="20">
+                            <use href="#fi-users" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Anak Saya
+                    </div>
+                    <div class="text-[1.3rem] font-extrabold text-gray-900 leading-none tracking-tight">
+                        {{ $anakSiswa->nama_lengkap ?? '-' }}</div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">Kelas: {{ $anakSiswa->kelas->nama_kelas ?? '-' }}</div>
+                    <div class="mt-2.5 h-0.5 rounded bg-pink-50 overflow-hidden">
+                        <div class="h-full rounded prog-pink" style="width:100%"></div>
                     </div>
                 </div>
-            </div>
+            @endhasrole
 
-            <div class="stat-card violet">
-                <div class="stat-icon">
-                    <svg width="20" height="20">
-                        <use href="#fi-book" />
-                    </svg>
-                </div>
-                <div class="stat-label">Pembelajaran</div>
-                <div class="stat-value">{{ $totalPembelajaran }}</div>
-                <div class="stat-sub">Semester {{ ucfirst($semester) }} {{ $tahun }}</div>
-                <div class="prog-bar">
-                    <div class="prog-fill"
-                        style="width:{{ min($totalPembelajaran * 5, 100) }}%;background:linear-gradient(90deg,#7c3aed,#a78bfa)">
+            @hasrole('guru')
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(139,92,246,.12)] hover:border-violet-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-violet">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-violet-100 text-violet-500">
+                        <svg width="20" height="20">
+                            <use href="#fi-book" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Mapel Diampu
+                    </div>
+                    <div class="text-[2.1rem] font-extrabold text-gray-900 leading-none tracking-tighter">
+                        {{ $totalMapelDiapu ?? 0 }}</div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">Semester {{ ucfirst($semester) }}</div>
+                    <div class="mt-2.5 h-0.5 rounded bg-violet-50 overflow-hidden">
+                        <div class="h-full rounded prog-violet" style="width:{{ min(($totalMapelDiapu ?? 0) * 20, 100) }}%"></div>
                     </div>
                 </div>
-            </div>
+            @endhasrole
 
-            <div class="stat-card sky">
-                <div class="stat-icon">
-                    <svg width="20" height="20">
-                        <use href="#fi-calendar" />
-                    </svg>
+            @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(59,130,246,.12)] hover:border-blue-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-blue">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-blue-100 text-blue-500">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Total Kelas
+                    </div>
+                    <div class="text-[2.1rem] font-extrabold text-gray-900 leading-none tracking-tighter">{{ $totalKelas }}
+                    </div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">Kelas aktif</div>
+                    <div class="mt-2.5 h-0.5 rounded bg-blue-50 overflow-hidden">
+                        <div class="h-full rounded prog-blue" style="width:60%"></div>
+                    </div>
                 </div>
-                <div class="stat-label">Jadwal Kelas</div>
-                <div class="stat-value">{{ $pctJadwal }}%</div>
-                <div class="stat-sub">{{ $totalSlotTerisi }}/{{ $totalSlotMax }} slot terisi</div>
-                <div class="prog-bar">
-                    <div class="prog-fill"
-                        style="width:{{ $pctJadwal }}%;background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></div>
+            @endhasanyrole
+
+            @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(16,185,129,.12)] hover:border-emerald-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-emerald">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-emerald-100 text-emerald-500">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <line x1="19" y1="8" x2="19" y2="14" />
+                            <line x1="22" y1="11" x2="16" y2="11" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Siswa
+                        Laki-laki</div>
+                    <div class="text-[2.1rem] font-extrabold text-gray-900 leading-none tracking-tighter">{{ $totalLaki }}
+                    </div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">Dari total siswa</div>
+                    <div class="mt-2.5 h-0.5 rounded bg-emerald-50 overflow-hidden">
+                        <div class="h-full rounded prog-emerald"
+                            style="width:{{ $totalSiswa > 0 ? round(($totalLaki / $totalSiswa) * 100) : 0 }}%"></div>
+                    </div>
                 </div>
-            </div>
-        </div>
+            @endhasanyrole
 
-        {{-- Quick Actions --}}
-        <div class="quick-actions">
-            <a href="{{ route('siswa.create') }}" class="qa-btn"><span class="qa-dot"
-                    style="background:#6366f1"></span>Tambah Siswa</a>
-            <a href="{{ route('absensi.siswa.index') }}" class="qa-btn"><span class="qa-dot"
-                    style="background:#10b981"></span>Input Absensi</a>
-            <a href="{{ route('raport-wali-kelas.index') }}" class="qa-btn"><span class="qa-dot"
-                    style="background:#f59e0b"></span>Cetak Raport</a>
-            <a href="{{ route('jadwal-kelas.index') }}" class="qa-btn"><span class="qa-dot"
-                    style="background:#0ea5e9"></span>Jadwal Kelas</a>
-            <a href="{{ route('pembelajaran.index') }}" class="qa-btn"><span class="qa-dot"
-                    style="background:#7c3aed"></span>Pembelajaran</a>
-            <a href="{{ route('rekapitulasi.index') }}" class="qa-btn"><span class="qa-dot"
-                    style="background:#ec4899"></span>Unduh Rekap</a>
-            <a href="{{ route('mapel.index') }}" class="qa-btn"><span class="qa-dot"
-                    style="background:#f59e0b"></span>Mata Pelajaran</a>
-            <a href="{{ route('guru.index') }}" class="qa-btn"><span class="qa-dot"
-                    style="background:#3b82f6"></span>Data Guru</a>
-            <a href="{{ route('aktivitas.index') }}" class="qa-btn"><span class="qa-dot"
-                    style="background:#0ea5e9"></span>Log Aktivitas</a>
-        </div>
+            @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(245,158,11,.12)] hover:border-amber-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-amber">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-amber-100 text-amber-500">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Siswa
+                        Perempuan</div>
+                    <div class="text-[2.1rem] font-extrabold text-gray-900 leading-none tracking-tighter">
+                        {{ $totalPerempuan }}</div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">Dari total siswa</div>
+                    <div class="mt-2.5 h-0.5 rounded bg-amber-50 overflow-hidden">
+                        <div class="h-full rounded prog-amber"
+                            style="width:{{ $totalSiswa > 0 ? round(($totalPerempuan / $totalSiswa) * 100) : 0 }}%"></div>
+                    </div>
+                </div>
+            @endhasanyrole
 
-        {{-- Main Grid --}}
-        <div class="main-grid">
+            @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(139,92,246,.12)] hover:border-violet-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-violet">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-violet-100 text-violet-500">
+                        <svg width="20" height="20">
+                            <use href="#fi-book" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Pembelajaran
+                    </div>
+                    <div class="text-[2.1rem] font-extrabold text-gray-900 leading-none tracking-tighter">
+                        {{ $totalPembelajaran }}</div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">Semester {{ ucfirst($semester) }} {{ $tahun }}
+                    </div>
+                    <div class="mt-2.5 h-0.5 rounded bg-violet-50 overflow-hidden">
+                        <div class="h-full rounded prog-violet" style="width:{{ min($totalPembelajaran * 5, 100) }}%"></div>
+                    </div>
+                </div>
+            @endhasanyrole
 
-            {{-- KIRI --}}
-            <div>
-                {{-- Tabel Siswa Terbaru --}}
-                <div class="panel">
-                    <div class="panel-head">
-                        <div class="panel-title">
-                            <div class="panel-title-dot"></div>Siswa Terbaru Ditambahkan
+            @hasanyrole('admin|wali_kelas|guru|kepala_sekolah')
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(14,165,233,.12)] hover:border-sky-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-sky">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-sky-100 text-sky-500">
+                        <svg width="20" height="20">
+                            <use href="#fi-calendar" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Jadwal Kelas
+                    </div>
+                    <div class="text-[2.1rem] font-extrabold text-gray-900 leading-none tracking-tighter">{{ $pctJadwal }}%
+                    </div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">{{ $totalSlotTerisi }}/{{ $totalSlotMax }} slot terisi
+                    </div>
+                    <div class="mt-2.5 h-0.5 rounded bg-sky-50 overflow-hidden">
+                        <div class="h-full rounded prog-sky" style="width:{{ $pctJadwal }}%"></div>
+                    </div>
+                </div>
+            @endhasanyrole
+
+            @hasrole('wali_murid')
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(16,185,129,.12)] hover:border-emerald-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-emerald">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-emerald-100 text-emerald-500">
+                        <svg width="20" height="20">
+                            <use href="#fi-check" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Kehadiran
+                        Anak</div>
+                    <div class="text-[2.1rem] font-extrabold text-gray-900 leading-none tracking-tighter">
+                        {{ $pctHadirAnak ?? 0 }}%</div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">{{ $totalHadirAnak ?? 0 }} hari hadir</div>
+                    <div class="mt-2.5 h-0.5 rounded bg-emerald-50 overflow-hidden">
+                        <div class="h-full rounded prog-emerald" style="width:{{ $pctHadirAnak ?? 0 }}%"></div>
+                    </div>
+                </div>
+                <div
+                    class="bg-white rounded-2xl p-5 border border-indigo-50 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(245,158,11,.12)] hover:border-amber-200 cursor-default shadow-[0_2px_8px_rgba(99,102,241,.06)] stat-top-amber">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 bg-amber-100 text-amber-500">
+                        <svg width="20" height="20">
+                            <use href="#fi-star" />
+                        </svg>
+                    </div>
+                    <div class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 mb-1">Rata-rata
+                        Nilai</div>
+                    <div class="text-[2.1rem] font-extrabold text-gray-900 leading-none tracking-tighter">
+                        {{ $rataRataNilaiAnak ?? '-' }}</div>
+                    <div class="text-[.68rem] text-gray-500 mt-1.5">Semester {{ ucfirst($semester) }}</div>
+                    <div class="mt-2.5 h-0.5 rounded bg-amber-50 overflow-hidden">
+                        <div class="h-full rounded prog-amber"
+                            style="width:{{ isset($rataRataNilaiAnak) ? min($rataRataNilaiAnak, 100) : 0 }}%"></div>
+                    </div>
+                </div>
+            @endhasrole
+
+        </div>{{-- /stat-grid --}}
+
+
+        {{-- ══ MAIN GRID ══ --}}
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4 relative z-[1]">
+
+            {{-- KOLOM KIRI --}}
+            <div class="space-y-4">
+
+                @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                    {{-- Panel Siswa --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                @hasrole('wali_kelas')
+                                    Siswa Kelas {{ $kelasWali->nama_kelas ?? '' }}
+                                @else
+                                    Siswa Terbaru Ditambahkan
+                                @endhasrole
+                            </div>
+                            <a href="{{ route('siswa.index') }}"
+                                class="text-[.68rem] font-bold text-indigo-500 no-underline px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 transition-colors">Lihat
+                                Semua →</a>
                         </div>
-                        <a href="{{ route('siswa.index') }}" class="panel-link">Lihat Semua →</a>
-                    </div>
-                    @if ($siswasTerbaru->isEmpty())
-                        <div class="empty-state">Belum ada data siswa</div>
-                    @else
-                        <div style="overflow-x:auto">
-                            <table class="siswa-table">
-                                <thead>
-                                    <tr>
-                                        <th>Siswa</th>
-                                        <th>NISN</th>
-                                        <th>Kelas</th>
-                                        <th>Jenis Kelamin</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($siswasTerbaru as $s)
-                                        <tr>
-                                            <td>
-                                                <div style="display:flex;align-items:center;gap:10px">
-                                                    <div
-                                                        class="avatar {{ $s->jenis_kelamin == 'laki-laki' ? 'avatar-l' : 'avatar-p' }}">
-                                                        {{ strtoupper(substr($s->nama_lengkap, 0, 1)) }}
-                                                    </div>
-                                                    <div>
-                                                        <div style="font-weight:600;color:#111827">{{ $s->nama_lengkap }}
-                                                        </div>
-                                                        <div style="font-size:.68rem;color:#9ca3af">{{ $s->niss }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>{{ $s->nisn ?? '-' }}</td>
-                                            <td>{{ $s->di_kelas ?? '-' }}</td>
-                                            <td>
-                                                <span
-                                                    class="badge {{ $s->jenis_kelamin == 'laki-laki' ? 'badge-l' : 'badge-p' }}">
-                                                    {{ ucfirst($s->jenis_kelamin) }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <a href="{{ route('siswa.show', $s->id) }}"
-                                                    style="font-size:.72rem;font-weight:600;color:#6366f1;text-decoration:none">Detail
-                                                    →</a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
-                </div>
-
-                {{-- Grafik Siswa per Kelas --}}
-                <div class="panel" style="margin-top:18px">
-                    <div class="panel-head">
-                        <div class="panel-title">
-                            <div class="panel-title-dot"></div>Grafik Siswa per Kelas
-                        </div>
-                    </div>
-                    <div class="chart-wrap">
-                        @if ($siswaPerKelas->isEmpty())
-                            <div class="empty-state">Belum ada data kelas</div>
+                        @if ($siswasTerbaru->isEmpty())
+                            <div class="text-center py-8 text-[.76rem] text-gray-400">Belum ada data siswa</div>
                         @else
-                            <div class="chart-bars">
-                                @php $maxSiswa = $siswaPerKelas->max('total') ?: 1; @endphp
-                                @foreach ($siswaPerKelas as $item)
-                                    @php $h = ($item->total / $maxSiswa) * 100; @endphp
-                                    <div class="bar-group">
-                                        <div class="bar-value">{{ $item->total }}</div>
-                                        <div class="bar"
-                                            style="height:{{ $h }}%;background:linear-gradient(180deg,#6366f1,#3b82f6)"
-                                            title="{{ $item->di_kelas }}: {{ $item->total }} siswa"></div>
-                                        <div class="bar-label">{{ $item->di_kelas }}</div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full border-collapse">
+                                    <thead>
+                                        <tr>
+                                            <th
+                                                class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 px-4 py-2 text-left bg-gray-50 border-b border-indigo-50">
+                                                Siswa</th>
+                                            <th
+                                                class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 px-4 py-2 text-left bg-gray-50 border-b border-indigo-50">
+                                                NISN</th>
+                                            <th
+                                                class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 px-4 py-2 text-left bg-gray-50 border-b border-indigo-50">
+                                                Kelas</th>
+                                            <th
+                                                class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 px-4 py-2 text-left bg-gray-50 border-b border-indigo-50">
+                                                Jenis Kelamin</th>
+                                            <th class="bg-gray-50 border-b border-indigo-50 px-4 py-2"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($siswasTerbaru as $s)
+                                            <tr class="hover:bg-gray-50 transition-colors">
+                                                <td
+                                                    class="px-4 py-2.5 text-[.76rem] text-gray-600 border-b border-indigo-50/50 align-middle">
+                                                    <div class="flex items-center gap-2.5">
+                                                        <div
+                                                            class="w-7 h-7 rounded-full flex items-center justify-center text-[.7rem] font-bold text-white flex-shrink-0
+                                                    {{ $s->jenis_kelamin == 'laki-laki' ? 'bg-gradient-to-br from-indigo-500 to-indigo-400' : 'bg-gradient-to-br from-pink-500 to-rose-500' }}">
+                                                            {{ strtoupper(substr($s->nama_lengkap, 0, 1)) }}
+                                                        </div>
+                                                        <div>
+                                                            <div class="font-semibold text-gray-900">{{ $s->nama_lengkap }}
+                                                            </div>
+                                                            <div class="font-mono-dm text-[.64rem] text-gray-400">
+                                                                {{ $s->niss }}</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td
+                                                    class="px-4 py-2.5 font-mono-dm text-[.72rem] text-gray-500 border-b border-indigo-50/50">
+                                                    {{ $s->nisn ?? '-' }}</td>
+                                                <td
+                                                    class="px-4 py-2.5 text-[.76rem] text-gray-600 border-b border-indigo-50/50">
+                                                    {{ $s->kelas->nama_kelas ?? '-' }}</td>
+                                                <td class="px-4 py-2.5 border-b border-indigo-50/50">
+                                                    <span
+                                                        class="inline-block px-2 py-0.5 rounded-full text-[.62rem] font-bold
+                                                {{ $s->jenis_kelamin == 'laki-laki' ? 'bg-indigo-50 text-violet-600 border border-indigo-200' : 'bg-pink-50 text-pink-600 border border-pink-200' }}">
+                                                        {{ ucfirst($s->jenis_kelamin) }}
+                                                    </span>
+                                                </td>
+                                                <td class="px-4 py-2.5 border-b border-indigo-50/50">
+                                                    <a href="{{ route('siswa.show', $s->id) }}"
+                                                        class="text-[.68rem] font-bold text-indigo-500 no-underline">Detail
+                                                        →</a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </div>
+                @endhasanyrole
+
+                @hasrole('guru')
+                    {{-- Jadwal Guru --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Jadwal Mengajar Hari Ini — {{ $today }}
+                            </div>
+                            <a href="{{ route('jadwal-kelas.index') }}"
+                                class="text-[.68rem] font-bold text-indigo-500 no-underline px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 transition-colors">Semua
+                                →</a>
+                        </div>
+                        @if (isset($jadwalGuruHariIni) && $jadwalGuruHariIni->isEmpty())
+                            <div class="py-8 text-center">
+                                <svg width="36" height="36" class="mx-auto mb-2.5 opacity-25">
+                                    <use href="#fi-calendar" />
+                                </svg>
+                                <p class="text-[.76rem] text-gray-400">Tidak ada jadwal mengajar hari ini</p>
+                            </div>
+                        @else
+                            <div class="py-3">
+                                @foreach ($jadwalGuruHariIni ?? collect() as $kelasId => $slots)
+                                    @php $namaKelas = $slots->first()->kelas->nama_kelas ?? '-'; @endphp
+                                    <div class="mx-3.5 mb-3 border border-indigo-100 rounded-xl overflow-hidden">
+                                        <div
+                                            class="flex items-center justify-between px-3.5 py-2 bg-indigo-50/50 border-b border-indigo-100">
+                                            <span
+                                                class="text-[.76rem] font-extrabold text-gray-900">{{ $namaKelas }}</span>
+                                            <span
+                                                class="font-mono-dm text-[.63rem] font-bold text-indigo-500 bg-indigo-100/70 px-2 py-0.5 rounded-lg">{{ $slots->count() }}
+                                                JP</span>
+                                        </div>
+                                        @foreach ($slots->sortBy('jamPelajaran.ke') as $slot)
+                                            <div
+                                                class="flex items-center gap-2.5 px-3.5 py-1.5 border-t border-indigo-50 text-[.72rem] hover:bg-gray-50 transition-colors">
+                                                <span
+                                                    class="font-mono-dm text-[.62rem] font-bold text-indigo-500 w-7 flex-shrink-0">JP{{ $slot->jamPelajaran->ke ?? '-' }}</span>
+                                                <span
+                                                    class="font-mono-dm text-[.62rem] text-gray-400 w-20 flex-shrink-0">{{ substr($slot->jamPelajaran->jam_mulai ?? '', 0, 5) }}–{{ substr($slot->jamPelajaran->jam_selesai ?? '', 0, 5) }}</span>
+                                                <span
+                                                    class="font-bold text-gray-900 flex-1 text-[.73rem]">{{ $slot->mataPelajaran->nama_mapel ?? '-' }}</span>
+                                                <a href="{{ route('absensi.siswa.index') }}"
+                                                    class="text-[.62rem] font-bold text-emerald-500 no-underline bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">Absensi</a>
+                                            </div>
+                                        @endforeach
                                     </div>
                                 @endforeach
                             </div>
                         @endif
                     </div>
-                </div>
 
-                {{-- Jadwal Hari Ini --}}
-                <div class="panel" style="margin-top:18px">
-                    <div class="panel-head">
-                        <div class="panel-title">
-                            <div class="panel-title-dot"></div>Jadwal Hari Ini — {{ $today }}
+                    {{-- Absensi Terbaru Guru --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Absensi Terbaru (Input Saya)
+                            </div>
+                            <a href="{{ route('absensi.siswa.index') }}"
+                                class="text-[.68rem] font-bold text-indigo-500 no-underline px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 transition-colors">Kelola
+                                →</a>
                         </div>
-                        <a href="{{ route('jadwal-kelas.index') }}" class="panel-link">Lihat Semua →</a>
+                        @if (isset($absensiTerbaruGuru) && $absensiTerbaruGuru->isEmpty())
+                            <div class="py-8 text-center text-[.76rem] text-gray-400">Belum ada absensi yang diinput</div>
+                        @else
+                            <div class="overflow-x-auto">
+                                <table class="w-full border-collapse">
+                                    <thead>
+                                        <tr>
+                                            <th
+                                                class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 px-4 py-2 text-left bg-gray-50 border-b border-indigo-50">
+                                                Siswa</th>
+                                            <th
+                                                class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 px-4 py-2 text-left bg-gray-50 border-b border-indigo-50">
+                                                Kelas</th>
+                                            <th
+                                                class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 px-4 py-2 text-left bg-gray-50 border-b border-indigo-50">
+                                                Tgl</th>
+                                            <th
+                                                class="font-mono-dm text-[.6rem] font-bold tracking-widest uppercase text-gray-400 px-4 py-2 text-left bg-gray-50 border-b border-indigo-50">
+                                                Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($absensiTerbaruGuru ?? collect() as $ab)
+                                            @php $s = $ab->status ?? '-'; @endphp
+                                            <tr class="hover:bg-gray-50 transition-colors">
+                                                <td
+                                                    class="px-4 py-2.5 font-semibold text-gray-900 text-[.76rem] border-b border-indigo-50/50">
+                                                    {{ $ab->siswa->nama_lengkap ?? '-' }}</td>
+                                                <td
+                                                    class="px-4 py-2.5 text-[.76rem] text-gray-600 border-b border-indigo-50/50">
+                                                    {{ $ab->siswa->kelas->nama_kelas ?? '-' }}</td>
+                                                <td
+                                                    class="px-4 py-2.5 font-mono-dm text-[.7rem] text-gray-500 border-b border-indigo-50/50">
+                                                    {{ \Carbon\Carbon::parse($ab->tanggal)->format('d/m') }}</td>
+                                                <td class="px-4 py-2.5 border-b border-indigo-50/50">
+                                                    <span
+                                                        class="inline-block px-2 py-0.5 rounded-full text-[.62rem] font-bold
+                                                {{ $s == 'hadir'
+                                                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                                                    : ($s == 'izin'
+                                                        ? 'bg-blue-50 text-blue-600 border border-blue-200'
+                                                        : ($s == 'sakit'
+                                                            ? 'bg-amber-50 text-amber-600 border border-amber-200'
+                                                            : 'bg-red-50 text-red-600 border border-red-200')) }}">
+                                                        {{ ucfirst($s) }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
                     </div>
-                    @if ($jadwalHariIni->isEmpty())
-                        <div class="empty-state">
-                            <svg width="36" height="36" style="margin:0 auto 8px;display:block;color:#c7d2fe">
-                                <use href="#fi-calendar" />
-                            </svg>
-                            Tidak ada jadwal hari ini atau belum digenerate.
+                @endhasrole
+
+                @hasrole('wali_murid')
+                    {{-- Jadwal Anak --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Jadwal Anak Hari Ini — {{ $today }}
+                            </div>
+                            <a href="{{ route('jadwal-kelas.index') }}"
+                                class="text-[.68rem] font-bold text-indigo-500 no-underline px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 transition-colors">Semua
+                                →</a>
                         </div>
-                    @else
-                        <div class="jadwal-today-wrap" style="padding:12px 0">
-                            @foreach ($jadwalHariIni as $kelasId => $slots)
-                                @php $namaKelas = $slots->first()->kelas->nama_kelas ?? '-'; @endphp
-                                <div class="jadwal-today-kelas">
-                                    <div class="jt-kelas-head">
-                                        <span class="jt-kelas-name">{{ $namaKelas }}</span>
-                                        <span class="jt-kelas-ct">{{ $slots->count() }} JP</span>
-                                    </div>
-                                    @foreach ($slots->sortBy('jamPelajaran.ke') as $slot)
-                                        <div class="jt-slot">
-                                            <span class="jt-jp">JP{{ $slot->jamPelajaran->ke ?? '-' }}</span>
+                        @if (isset($jadwalAnakHariIni) && $jadwalAnakHariIni->isEmpty())
+                            <div class="py-8 text-center">
+                                <svg width="36" height="36" class="mx-auto mb-2.5 opacity-25">
+                                    <use href="#fi-calendar" />
+                                </svg>
+                                <p class="text-[.76rem] text-gray-400">Tidak ada jadwal hari ini</p>
+                            </div>
+                        @else
+                            <div class="py-3">
+                                @foreach ($jadwalAnakHariIni ?? collect() as $kelasId => $slots)
+                                    @php $namaKelas = $slots->first()->kelas->nama_kelas ?? '-'; @endphp
+                                    <div class="mx-3.5 mb-3 border border-indigo-100 rounded-xl overflow-hidden">
+                                        <div
+                                            class="flex items-center justify-between px-3.5 py-2 bg-indigo-50/50 border-b border-indigo-100">
                                             <span
-                                                class="jt-jam">{{ substr($slot->jamPelajaran->jam_mulai ?? '', 0, 5) }}–{{ substr($slot->jamPelajaran->jam_selesai ?? '', 0, 5) }}</span>
-                                            <span class="jt-mapel">{{ $slot->mataPelajaran->nama ?? '-' }}</span>
-                                            <span class="jt-guru">{{ $slot->guru->nama ?? '-' }}</span>
+                                                class="text-[.76rem] font-extrabold text-gray-900">{{ $namaKelas }}</span>
+                                            <span
+                                                class="font-mono-dm text-[.63rem] font-bold text-indigo-500 bg-indigo-100/70 px-2 py-0.5 rounded-lg">{{ $slots->count() }}
+                                                JP</span>
                                         </div>
-                                    @endforeach
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            </div>
-
-            {{-- KANAN --}}
-            <div>
-                {{-- Daftar Kelas --}}
-                <div class="panel">
-                    <div class="panel-head">
-                        <div class="panel-title">
-                            <div class="panel-title-dot"></div>Daftar Kelas
-                        </div>
-                        <span
-                            style="font-size:.72rem;font-weight:700;color:#6366f1;background:#eef2ff;padding:3px 10px;border-radius:20px">
-                            {{ $totalKelas }} Kelas
-                        </span>
+                                        @foreach ($slots->sortBy('jamPelajaran.ke') as $slot)
+                                            <div
+                                                class="flex items-center gap-2.5 px-3.5 py-1.5 border-t border-indigo-50 text-[.72rem] hover:bg-gray-50 transition-colors">
+                                                <span
+                                                    class="font-mono-dm text-[.62rem] font-bold text-indigo-500 w-7 flex-shrink-0">JP{{ $slot->jamPelajaran->ke ?? '-' }}</span>
+                                                <span
+                                                    class="font-mono-dm text-[.62rem] text-gray-400 w-20 flex-shrink-0">{{ substr($slot->jamPelajaran->jam_mulai ?? '', 0, 5) }}–{{ substr($slot->jamPelajaran->jam_selesai ?? '', 0, 5) }}</span>
+                                                <span
+                                                    class="font-bold text-gray-900 flex-1 text-[.73rem]">{{ $slot->mataPelajaran->nama_mapel ?? '-' }}</span>
+                                                <span
+                                                    class="text-[.65rem] text-gray-500">{{ $slot->guru->nama ?? '-' }}</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
-                    <div class="kelas-list">
+
+                    {{-- Rekap Absensi Anak --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Rekap Absensi Anak
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <div class="grid grid-cols-4 gap-2.5 mb-4">
+                                @php
+                                    $statuses = [
+                                        'hadir' => [
+                                            'label' => 'Hadir',
+                                            'color' => 'text-emerald-500',
+                                            'bg' => 'bg-emerald-50',
+                                            'border' => 'border-emerald-100',
+                                        ],
+                                        'izin' => [
+                                            'label' => 'Izin',
+                                            'color' => 'text-blue-500',
+                                            'bg' => 'bg-blue-50',
+                                            'border' => 'border-blue-100',
+                                        ],
+                                        'sakit' => [
+                                            'label' => 'Sakit',
+                                            'color' => 'text-amber-500',
+                                            'bg' => 'bg-amber-50',
+                                            'border' => 'border-amber-100',
+                                        ],
+                                        'alpha' => [
+                                            'label' => 'Alpha',
+                                            'color' => 'text-red-500',
+                                            'bg' => 'bg-red-50',
+                                            'border' => 'border-red-100',
+                                        ],
+                                    ];
+                                @endphp
+                                @foreach ($statuses as $key => $st)
+                                    <div class="{{ $st['bg'] }} border {{ $st['border'] }} rounded-xl p-3 text-center">
+                                        <div class="text-[1.4rem] font-extrabold {{ $st['color'] }}">
+                                            {{ $rekapAbsensiAnak[$key] ?? 0 }}</div>
+                                        <div class="font-mono-dm text-[.63rem] text-gray-400 mt-0.5">{{ $st['label'] }}</div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endhasrole
+
+                @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                    {{-- Jadwal Hari Ini --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Jadwal Hari Ini — {{ $today }}
+                            </div>
+                            <a href="{{ route('jadwal-kelas.index') }}"
+                                class="text-[.68rem] font-bold text-indigo-500 no-underline px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 transition-colors">Lihat
+                                Semua →</a>
+                        </div>
+                        @if ($jadwalHariIni->isEmpty())
+                            <div class="py-8 text-center">
+                                <svg width="36" height="36" class="mx-auto mb-2.5 opacity-25">
+                                    <use href="#fi-calendar" />
+                                </svg>
+                                <p class="text-[.76rem] text-gray-400">Tidak ada jadwal hari ini atau belum digenerate.</p>
+                            </div>
+                        @else
+                            <div class="py-3">
+                                @foreach ($jadwalHariIni as $kelasId => $slots)
+                                    @php $namaKelas = $slots->first()->kelas->nama_kelas ?? '-'; @endphp
+                                    <div class="mx-3.5 mb-3 border border-indigo-100 rounded-xl overflow-hidden">
+                                        <div
+                                            class="flex items-center justify-between px-3.5 py-2 bg-indigo-50/50 border-b border-indigo-100">
+                                            <span
+                                                class="text-[.76rem] font-extrabold text-gray-900">{{ $namaKelas }}</span>
+                                            <span
+                                                class="font-mono-dm text-[.63rem] font-bold text-indigo-500 bg-indigo-100/70 px-2 py-0.5 rounded-lg">{{ $slots->count() }}
+                                                JP</span>
+                                        </div>
+                                        @foreach ($slots->sortBy('jamPelajaran.ke') as $slot)
+                                            <div
+                                                class="flex items-center gap-2.5 px-3.5 py-1.5 border-t border-indigo-50 text-[.72rem] hover:bg-gray-50 transition-colors">
+                                                <span
+                                                    class="font-mono-dm text-[.62rem] font-bold text-indigo-500 w-7 flex-shrink-0">JP{{ $slot->jamPelajaran->ke ?? '-' }}</span>
+                                                <span
+                                                    class="font-mono-dm text-[.62rem] text-gray-400 w-20 flex-shrink-0">{{ substr($slot->jamPelajaran->jam_mulai ?? '', 0, 5) }}–{{ substr($slot->jamPelajaran->jam_selesai ?? '', 0, 5) }}</span>
+                                                <span
+                                                    class="font-bold text-gray-900 flex-1 text-[.73rem]">{{ $slot->mataPelajaran->nama_mapel ?? '-' }}</span>
+                                                <span
+                                                    class="text-[.65rem] text-gray-500">{{ $slot->guru->nama ?? '-' }}</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @endhasanyrole
+
+            </div>{{-- /kolom kiri --}}
+
+            {{-- KOLOM KANAN --}}
+            <div class="space-y-3.5">
+
+                @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                    {{-- Daftar Kelas --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Daftar Kelas
+                            </div>
+                            <span
+                                class="font-mono-dm text-[.66rem] font-bold text-indigo-500 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">{{ $totalKelas }}
+                                Kelas</span>
+                        </div>
                         @forelse($kelas as $k)
-                            <div class="kelas-item">
+                            <div
+                                class="flex items-center justify-between px-5 py-2.5 border-b border-indigo-50/60 hover:bg-gray-50 transition-colors last:border-0">
                                 <div>
-                                    <div class="kelas-name">{{ $k->nama_kelas }}</div>
-                                    <div class="kelas-jurusan">{{ $k->jurusan ?? '' }} · {{ $k->tahun_ajaran ?? '' }}
-                                    </div>
+                                    <div class="text-[.8rem] font-bold text-gray-900">{{ $k->nama_kelas }}</div>
+                                    <div class="font-mono-dm text-[.64rem] text-gray-400">{{ $k->jurusan ?? '' }} ·
+                                        {{ $k->tahun_ajaran ?? '' }}</div>
                                 </div>
-                                <div class="kelas-count">{{ $k->siswas_count ?? 0 }} siswa</div>
+                                <span
+                                    class="font-mono-dm text-[.68rem] font-bold text-indigo-500 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">{{ $k->siswa_count ?? 0 }}
+                                    siswa</span>
                             </div>
                         @empty
-                            <div class="empty-state">Belum ada kelas</div>
+                            <div class="py-8 text-center text-[.76rem] text-gray-400">Belum ada kelas</div>
                         @endforelse
                     </div>
-                </div>
 
-                {{-- Progress Jadwal per Kelas --}}
-                <div class="panel" style="margin-top:16px">
-                    <div class="panel-head">
-                        <div class="panel-title">
-                            <div class="panel-title-dot"></div>Progress Jadwal Kelas
+
+                @endhasanyrole
+
+                @hasrole('guru')
+                    {{-- Pembelajaran Guru --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Pembelajaran Saya
+                            </div>
+                            <a href="{{ route('raport.guru.index') }}"
+                                class="text-[.68rem] font-bold text-indigo-500 no-underline px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 transition-colors">Input
+                                Nilai →</a>
                         </div>
-                        <span
-                            style="font-size:.72rem;font-weight:700;color:#0ea5e9;background:#e0f2fe;padding:3px 10px;border-radius:20px">
-                            {{ $pctJadwal }}% terisi
-                        </span>
-                    </div>
-                    <div style="padding:12px 16px">
-                        @forelse($kelas as $k)
-                            <div style="margin-bottom:10px">
-                                <div
-                                    style="display:flex;justify-content:space-between;font-size:.72rem;font-weight:600;color:#374151;margin-bottom:4px">
-                                    <span>{{ $k->nama_kelas }}</span>
-                                    <span style="color:#0ea5e9">{{ $k->siswas_count ?? 0 }} siswa</span>
+                        @forelse($pembelajaranGuru ?? collect() as $p)
+                            <div
+                                class="flex items-center justify-between px-5 py-2.5 border-b border-indigo-50/60 hover:bg-gray-50 transition-colors last:border-0">
+                                <div>
+                                    <div class="text-[.8rem] font-bold text-gray-900">
+                                        {{ $p->mataPelajaran->nama_mapel ?? '-' }}</div>
+                                    <div class="font-mono-dm text-[.64rem] text-gray-400">{{ $p->kelas->nama_kelas ?? '-' }}
+                                        · {{ ucfirst($semester) }}</div>
                                 </div>
-                                <div style="background:#e0f2fe;border-radius:4px;height:5px;overflow:hidden">
-                                    <div
-                                        style="height:100%;border-radius:4px;background:linear-gradient(90deg,#0ea5e9,#38bdf8);width:{{ $k->siswas_count > 0 ? min(100, round(($k->siswas_count / 40) * 100)) : 0 }}%;transition:width .4s">
+                                <a href="{{ route('raport.guru.input', $p->id) }}"
+                                    class="text-[.62rem] font-bold text-indigo-500 no-underline bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-100">Nilai</a>
+                            </div>
+                        @empty
+                            <div class="py-8 text-center text-[.76rem] text-gray-400">Tidak ada pembelajaran aktif</div>
+                        @endforelse
+                    </div>
+
+                    {{-- Absensi Guru Hari Ini --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Absensi Saya Hari Ini
+                            </div>
+                            <a href="{{ route('absensi.guru.index') }}"
+                                class="text-[.68rem] font-bold text-indigo-500 no-underline px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 transition-colors">Kelola
+                                →</a>
+                        </div>
+                        <div class="p-4 text-center">
+                            @if (isset($absensiGuruHariIni))
+                                <span
+                                    class="inline-block px-4 py-1.5 rounded-full text-[.78rem] font-bold
+                                {{ $absensiGuruHariIni->status == 'hadir'
+                                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                                    : ($absensiGuruHariIni->status == 'izin'
+                                        ? 'bg-blue-50 text-blue-600 border border-blue-200'
+                                        : 'bg-amber-50 text-amber-600 border border-amber-200') }}">
+                                    {{ ucfirst($absensiGuruHariIni->status) }}
+                                </span>
+                            @else
+                                <p class="text-[.76rem] text-gray-400 mb-2.5">Belum diabsen hari ini</p>
+                                <a href="{{ route('absensi.guru.index') }}"
+                                    class="inline-block text-[.72rem] font-bold text-emerald-500 no-underline px-4 py-1.5 bg-emerald-50 rounded-xl border border-emerald-200">Input
+                                    Absensi →</a>
+                            @endif
+                        </div>
+                    </div>
+                @endhasrole
+
+                @hasrole('wali_murid')
+                    {{-- Info Kelas Anak --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Info Kelas Anak
+                            </div>
+                        </div>
+                        @if (isset($kelasAnak))
+                            <div class="p-5">
+                                <div class="text-center mb-3.5">
+                                    <div class="text-[1.8rem] font-extrabold text-gray-900">{{ $kelasAnak->nama_kelas }}
+                                    </div>
+                                    <div class="font-mono-dm text-[.72rem] text-gray-400">{{ $kelasAnak->jurusan ?? '' }}
+                                    </div>
+                                </div>
+                                <div class="border-t border-indigo-50 pt-3.5 space-y-2">
+                                    <div class="flex justify-between text-[.72rem]">
+                                        <span class="text-gray-500">Wali Kelas</span>
+                                        <span class="font-bold text-gray-900">{{ $kelasAnak->waliKelas->nama ?? '-' }}</span>
+                                    </div>
+                                    <div class="flex justify-between text-[.72rem]">
+                                        <span class="text-gray-500">Jumlah Siswa</span>
+                                        <span
+                                            class="font-bold text-indigo-500 font-mono-dm">{{ $kelasAnak->siswas_count ?? 0 }}
+                                            siswa</span>
+                                    </div>
+                                    <div class="flex justify-between text-[.72rem]">
+                                        <span class="text-gray-500">Tahun Ajaran</span>
+                                        <span
+                                            class="font-bold text-gray-900">{{ $tahun }}/{{ $tahun + 1 }}</span>
                                     </div>
                                 </div>
                             </div>
-                        @empty
-                            <p style="font-size:.78rem;color:#9ca3af;text-align:center;padding:16px 0">Belum ada kelas</p>
-                        @endforelse
-                        <a href="{{ route('jadwal-kelas.index') }}"
-                            style="display:block;text-align:center;margin-top:10px;font-size:.75rem;font-weight:700;color:#0ea5e9;text-decoration:none;padding:8px;background:#e0f2fe;border-radius:8px;transition:background .15s"
-                            onmouseover="this.style.background='#bae6fd'" onmouseout="this.style.background='#e0f2fe'">
-                            Lihat Jadwal Lengkap →
-                        </a>
+                        @else
+                            <div class="py-8 text-center text-[.76rem] text-gray-400">Data kelas belum tersedia</div>
+                        @endif
                     </div>
-                </div>
-            </div>
 
+                    {{-- Akses Cepat Wali Murid --}}
+                    <div
+                        class="bg-white rounded-2xl border border-indigo-50 overflow-hidden shadow-[0_2px_8px_rgba(99,102,241,.06)]">
+                        <div class="px-5 py-4 border-b border-indigo-50">
+                            <div class="flex items-center gap-2 text-[.8rem] font-bold text-gray-900">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                    style="background:linear-gradient(135deg,#6366f1,#3b82f6)"></span>
+                                Akses Cepat
+                            </div>
+                        </div>
+                        <div class="p-3.5 space-y-2">
+                            @if (isset($anakSiswa))
+                                <a href="{{ route('raport-wali-kelas.cetak', $anakSiswa->id) }}?semester=ganjil&tahun_ajaran={{ date('Y') }}"
+                                    class="flex items-center justify-between px-3.5 py-2.5 bg-indigo-50/50 border border-indigo-100 rounded-xl no-underline hover:bg-indigo-100/60 transition-colors">
+                                    <span class="text-[.76rem] font-bold text-gray-900">📄 Cetak Raport</span>
+                                    <span class="text-[.68rem] text-indigo-500">→</span>
+                                </a>
+                            @endif
+                            <a href="{{ route('jadwal-kelas.index') }}"
+                                class="flex items-center justify-between px-3.5 py-2.5 bg-sky-50/50 border border-sky-100 rounded-xl no-underline hover:bg-sky-100/60 transition-colors">
+                                <span class="text-[.76rem] font-bold text-gray-900">📅 Jadwal Kelas</span>
+                                <span class="text-[.68rem] text-sky-500">→</span>
+                            </a>
+                        </div>
+                    </div>
+                @endhasrole
+
+            </div>{{-- /kolom kanan --}}
         </div>{{-- /main-grid --}}
 
-        {{-- ── Menu Navigasi ── --}}
-        {{-- PENTING: Semua .menu-nav-card harus SEJAJAR di dalam .menu-nav-grid, tidak nested --}}
-        <div class="menu-section">
-            <div class="section-head">
-                <div class="section-bar"></div>
-                <h2 class="section-title">Menu Navigasi</h2>
-                <span class="section-sub">Akses cepat ke semua fitur</span>
+        {{-- ══ MENU NAVIGASI ══ --}}
+        <div class="mt-7 relative z-[1]">
+            <div class="flex items-center gap-3 mb-4.5">
+                <div class="w-0.5 h-5 rounded" style="background:linear-gradient(180deg,#6366f1,#3b82f6)"></div>
+                <h2 class="text-[.9rem] font-extrabold text-gray-900 tracking-tight m-0">Menu Navigasi</h2>
+                <span class="font-mono-dm text-[.65rem] text-gray-400">— akses cepat semua fitur</span>
             </div>
-            <div class="menu-nav-grid">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
 
-                <a href="{{ route('profil.index') }}" class="menu-nav-card" style="--card-color:#8b5cf6">
-                    <div class="menu-nav-icon" style="background:#ede9fe;color:#8b5cf6">
-                        <svg width="30" height="30" viewBox="0 0 512 512" fill="currentColor">
+                {{-- Profil --}}
+                <a href="{{ route('profil.index') }}"
+                    class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(99,102,241,.12)] hover:border-indigo-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                    style="--card-color:#8b5cf6">
+                    <div
+                        class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-violet-100 text-violet-500 transition-transform duration-200 group-hover:scale-105">
+                        <svg width="28" height="28" viewBox="0 0 512 512" fill="currentColor">
                             <path
                                 d="M68.983,382.642l171.35,98.928a32.082,32.082,0,0,0,32,0l171.352-98.929a32.093,32.093,0,0,0,16-27.713V157.071a32.092,32.092,0,0,0-16-27.713L272.334,30.429a32.086,32.086,0,0,0-32,0L68.983,129.358a32.09,32.09,0,0,0-16,27.713V354.929A32.09,32.09,0,0,0,68.983,382.642ZM272.333,67.38l155.351,89.691V334.449L272.333,246.642ZM256.282,274.327l157.155,88.828-157.1,90.7L99.179,363.125ZM84.983,157.071,240.333,67.38v179.2L84.983,334.39Z" />
                         </svg>
                     </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Profil Sekolah</div>
-                        <div class="menu-nav-desc">Info & identitas sekolah</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Profil</div>
+                        <div class="text-[.7rem] text-gray-400 truncate">Info &amp; identitas akun</div>
                     </div>
-                    <div class="menu-nav-arrow">→</div>
+                    <div
+                        class="text-gray-400 flex-shrink-0 ml-auto transition-all duration-200 group-hover:text-violet-500 group-hover:translate-x-1">
+                        →</div>
                 </a>
 
-                <a href="{{ route('guru.index') }}" class="menu-nav-card" style="--card-color:#3b82f6">
-                    <div class="menu-nav-icon" style="background:#dbeafe;color:#3b82f6">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Data Guru</div>
-                        <div class="menu-nav-desc">Kelola data tenaga pengajar</div>
-                    </div>
-                    <div class="menu-nav-arrow">→</div>
-                </a>
+                @hasanyrole('admin|guru|kepala_sekolah')
+                    <a href="{{ route('guru.index') }}"
+                        class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(59,130,246,.12)] hover:border-blue-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                        style="--card-color:#3b82f6">
+                        <div
+                            class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-blue-100 text-blue-500">
+                            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Data Guru</div>
+                            <div class="text-[.7rem] text-gray-400 truncate">Kelola data tenaga pengajar</div>
+                        </div>
+                        <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
+                    </a>
+                @endhasanyrole
 
-                <a href="{{ route('siswa.index') }}" class="menu-nav-card" style="--card-color:#6366f1">
-                    <div class="menu-nav-icon" style="background:#e0e7ff;color:#6366f1">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path
-                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Data Siswa</div>
-                        <div class="menu-nav-desc">Kelola data seluruh siswa</div>
-                    </div>
-                    <div class="menu-nav-arrow">→</div>
-                </a>
+                @hasanyrole('admin|kepala_sekolah|wali_kelas|wali_murid')
+                    <a href="{{ route('siswa.index') }}"
+                        class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(99,102,241,.12)] hover:border-indigo-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                        style="--card-color:#6366f1">
+                        <div
+                            class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-indigo-100 text-indigo-500">
+                            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Data Siswa</div>
+                            <div class="text-[.7rem] text-gray-400 truncate">
+                                @hasrole('wali_murid')
+                                    Lihat data anak
+                                @else
+                                    Kelola data seluruh siswa
+                                @endhasrole
+                            </div>
+                        </div>
+                        <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
+                    </a>
+                @endhasanyrole
 
-                <a href="{{ route('pembelajaran.index') }}" class="menu-nav-card" style="--card-color:#7c3aed">
-                    <div class="menu-nav-icon" style="background:#ede9fe;color:#7c3aed">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path
-                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13" />
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Pembelajaran</div>
-                        <div class="menu-nav-desc">Data mapel & guru pengampu</div>
-                    </div>
-                    <div class="menu-nav-arrow">→</div>
-                </a>
+                @hasanyrole('admin|kepala_sekolah|wali_kelas')
+                    <a href="{{ route('pembelajaran.index') }}"
+                        class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(139,92,246,.12)] hover:border-violet-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                        style="--card-color:#8b5cf6">
+                        <div
+                            class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-violet-100 text-violet-500">
+                            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Pembelajaran</div>
+                            <div class="text-[.7rem] text-gray-400 truncate">Data mapel &amp; guru pengampu</div>
+                        </div>
+                        <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
+                    </a>
+                @endhasanyrole
 
-                <a href="{{ route('absensi.siswa.index') }}" class="menu-nav-card" style="--card-color:#10b981">
-                    <div class="menu-nav-icon" style="background:#d1fae5;color:#10b981">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
+                <a href="{{ route('absensi.siswa.index') }}"
+                    class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(16,185,129,.12)] hover:border-emerald-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                    style="--card-color:#10b981">
+                    <div
+                        class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-emerald-100 text-emerald-500">
+                        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
                             <path
                                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                         </svg>
                     </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Absensi Siswa</div>
-                        <div class="menu-nav-desc">Rekap kehadiran siswa</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Absensi Siswa</div>
+                        <div class="text-[.7rem] text-gray-400 truncate">Rekap kehadiran siswa</div>
                     </div>
-                    <div class="menu-nav-arrow">→</div>
+                    <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
                 </a>
 
-                <a href="{{ route('absensi.guru.index') }}" class="menu-nav-card" style="--card-color:#f59e0b">
-                    <div class="menu-nav-icon" style="background:#fffbeb;color:#f59e0b">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path
-                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Absensi Guru</div>
-                        <div class="menu-nav-desc">Rekap kehadiran guru</div>
-                    </div>
-                    <div class="menu-nav-arrow">→</div>
-                </a>
+                @hasanyrole('admin|guru|kepala_sekolah')
+                    <a href="{{ route('absensi.guru.index') }}"
+                        class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(245,158,11,.12)] hover:border-amber-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                        style="--card-color:#f59e0b">
+                        <div
+                            class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-amber-100 text-amber-500">
+                            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Absensi Guru</div>
+                            <div class="text-[.7rem] text-gray-400 truncate">Rekap kehadiran guru</div>
+                        </div>
+                        <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
+                    </a>
+                @endhasanyrole
 
-                <a href="{{ route('jadwal-kelas.index') }}" class="menu-nav-card" style="--card-color:#0ea5e9">
-                    <div class="menu-nav-icon" style="background:#e0f2fe;color:#0ea5e9">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
+                <a href="{{ route('jadwal-kelas.index') }}"
+                    class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(14,165,233,.12)] hover:border-sky-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                    style="--card-color:#0ea5e9">
+                    <div
+                        class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-sky-100 text-sky-500">
+                        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
                             <path
                                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                     </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Jadwal Kelas</div>
-                        <div class="menu-nav-desc">Jadwal pelajaran per kelas</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Jadwal Kelas</div>
+                        <div class="text-[.7rem] text-gray-400 truncate">Jadwal pelajaran per kelas</div>
                     </div>
-                    <div class="menu-nav-arrow">→</div>
+                    <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
                 </a>
 
-                <a href="{{ route('mapel.index') }}" class="menu-nav-card" style="--card-color:#f59e0b">
-                    <div class="menu-nav-icon" style="background:#fffbeb;color:#f59e0b">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path
-                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13" />
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Mata Pelajaran</div>
-                        <div class="menu-nav-desc">Kelola daftar mata pelajaran</div>
-                    </div>
-                    <div class="menu-nav-arrow">→</div>
-                </a>
 
-                <a href="{{ route('raport.guru.index') }}" class="menu-nav-card" style="--card-color:#6366f1">
-                    <div class="menu-nav-icon" style="background:#eef2ff;color:#6366f1">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path
-                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                            <path d="M9 12h6M9 16h4" />
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Raport Guru</div>
-                        <div class="menu-nav-desc">Input & kelola nilai siswa</div>
-                    </div>
-                    <div class="menu-nav-arrow">→</div>
-                </a>
 
-                <a href="{{ route('raport-wali-kelas.index') }}" class="menu-nav-card" style="--card-color:#10b981">
-                    <div class="menu-nav-icon" style="background:#ecfdf5;color:#10b981">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path
-                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                            <path d="M9 12h6M9 16h4" />
-                            <circle cx="17" cy="17" r="4" />
-                            <path d="M15.5 17l1 1 2-2" />
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Raport Wali Kelas</div>
-                        <div class="menu-nav-desc">Cetak & kelola raport kelas</div>
-                    </div>
-                    <div class="menu-nav-arrow">→</div>
-                </a>
+                @hasanyrole('admin|guru|kepala_sekolah|wali_kelas')
+                    <a href="{{ route('raport.guru.index') }}"
+                        class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(99,102,241,.12)] hover:border-indigo-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                        style="--card-color:#6366f1">
+                        <div
+                            class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-indigo-100 text-indigo-500">
+                            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                <path d="M9 12h6M9 16h4" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Raport Guru</div>
+                            <div class="text-[.7rem] text-gray-400 truncate">Input &amp; kelola nilai siswa</div>
+                        </div>
+                        <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
+                    </a>
+                @endhasanyrole
 
-                <a href="{{ route('rekapitulasi.index') }}" class="menu-nav-card" style="--card-color:#ec4899">
-                    <div class="menu-nav-icon" style="background:#fce7f3;color:#ec4899">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path
-                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Rekapitulasi</div>
-                        <div class="menu-nav-desc">Laporan & statistik data</div>
-                    </div>
-                    <div class="menu-nav-arrow">→</div>
-                </a>
+                @hasanyrole('admin|wali_kelas|kepala_sekolah|wali_murid')
+                    <a href="{{ route('raport-wali-kelas.index') }}"
+                        class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(16,185,129,.12)] hover:border-emerald-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                        style="--card-color:#10b981">
+                        <div
+                            class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-emerald-100 text-emerald-500">
+                            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                <path d="M9 12h6M9 16h4" />
+                                <circle cx="17" cy="17" r="4" />
+                                <path d="M15.5 17l1 1 2-2" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">
+                                @hasrole('wali_murid')
+                                    Raport Anak
+                                @else
+                                    Raport Wali Kelas
+                                @endhasrole
+                            </div>
+                            <div class="text-[.7rem] text-gray-400 truncate">
+                                @hasrole('wali_murid')
+                                    Lihat &amp; cetak raport
+                                @else
+                                    Cetak &amp; kelola raport kelas
+                                @endhasrole
+                            </div>
+                        </div>
+                        <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
+                    </a>
+                @endhasanyrole
 
-                <a href="{{ route('aktivitas.index') }}" class="menu-nav-card" style="--card-color:#0ea5e9">
-                    <div class="menu-nav-icon" style="background:#e0f2fe;color:#0ea5e9">
-                        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path d="M12 8v4l3 3" />
-                            <circle cx="12" cy="12" r="9" />
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div class="menu-nav-title">Log Aktivitas</div>
-                        <div class="menu-nav-desc">Riwayat aktivitas sistem</div>
-                    </div>
-                    <div class="menu-nav-arrow">→</div>
-                </a>
+                @hasanyrole('admin|wali_kelas')
+                    <a href="{{ route('rekapitulasi.index') }}"
+                        class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(236,72,153,.12)] hover:border-pink-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                        style="--card-color:#ec4899">
+                        <div
+                            class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-pink-100 text-pink-500">
+                            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path
+                                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Rekapitulasi</div>
+                            <div class="text-[.7rem] text-gray-400 truncate">Laporan &amp; statistik data</div>
+                        </div>
+                        <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
+                    </a>
+
+                    <a href="{{ route('aktivitas.index') }}"
+                        class="bg-white rounded-2xl border border-indigo-50 px-5 py-5 flex items-center gap-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(14,165,233,.12)] hover:border-sky-200 hover:bg-gray-50 shadow-[0_2px_8px_rgba(99,102,241,.06)] relative overflow-hidden nav-card-accent"
+                        style="--card-color:#0ea5e9">
+                        <div
+                            class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 bg-sky-100 text-sky-500">
+                            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path d="M12 8v4l3 3" />
+                                <circle cx="12" cy="12" r="9" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[.88rem] font-bold text-gray-900 mb-0.5">Log Aktivitas</div>
+                            <div class="text-[.7rem] text-gray-400 truncate">Riwayat aktivitas sistem</div>
+                        </div>
+                        <div class="text-gray-400 flex-shrink-0 ml-auto">→</div>
+                    </a>
+                @endhasanyrole
 
             </div>
         </div>
 
-    </div>{{-- /dash-wrap --}}
+    </div>{{-- /max-w --}}
 
     <script>
-        function toggleNotif() {
-            document.getElementById('notifDropdown').classList.toggle('open');
+        function toggleNotif(event) {
+            event.stopPropagation();
+            var panel = document.getElementById('notifPanel');
+            if (!panel.classList.contains('hidden')) {
+                panel.classList.add('hidden');
+                return;
+            }
+            positionPanel();
+            panel.classList.remove('hidden');
+        }
+
+        function positionPanel() {
+            var panel = document.getElementById('notifPanel');
+            var btn = document.getElementById('notifBtn');
+            var rect = btn.getBoundingClientRect();
+            var gap = 8,
+                panelH = 440;
+            var top = rect.bottom + window.scrollY + gap;
+            if (window.innerHeight - rect.bottom < panelH) top = rect.top + window.scrollY - panelH - gap;
+            panel.style.top = top + 'px';
+            panel.style.right = (window.innerWidth - rect.right) + 'px';
         }
         document.addEventListener('click', function(e) {
-            const wrapper = document.querySelector('.notif-wrapper');
-            if (wrapper && !wrapper.contains(e.target)) {
-                document.getElementById('notifDropdown').classList.remove('open');
-            }
+            var wrapper = document.getElementById('notifWrapper');
+            var panel = document.getElementById('notifPanel');
+            if (!wrapper || !panel) return;
+            if (!wrapper.contains(e.target)) panel.classList.add('hidden');
+        });
+        ['scroll', 'resize'].forEach(function(ev) {
+            window.addEventListener(ev, function() {
+                var panel = document.getElementById('notifPanel');
+                if (panel && !panel.classList.contains('hidden')) positionPanel();
+            }, {
+                passive: true
+            });
         });
     </script>
-
 @endsection

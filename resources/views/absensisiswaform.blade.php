@@ -326,13 +326,25 @@
     </style>
 
     <div class="abs-wrap">
+        @php
+            $canEdit = auth()->user()->hasRole('guru');
+            $readOnly = !$canEdit;
+        @endphp
         <a href="{{ route('absensi.siswa.index') }}" class="back-link">
             ← Kembali ke Daftar Pembelajaran
         </a>
 
         <p class="abs-eyebrow">Absensi Siswa</p>
-        <h1 class="abs-title">{{ $pembelajaran->mataPelajaran->nama ?? '-' }}</h1>
+        <h1 class="abs-title">{{ $pembelajaran->mataPelajaran->nama_mapel ?? '-' }}</h1>
         <div class="abs-bar"></div>
+        @if ($readOnly)
+            <div
+                style="display:flex;align-items:center;gap:10px;padding:12px 16px;
+                background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;
+                margin-bottom:16px;font-size:.82rem;font-weight:600;color:#4338ca;">
+                ℹ️ Anda hanya dapat <strong>&nbsp;melihat&nbsp;</strong> data absensi.
+            </div>
+        @endif
 
         {{-- Info --}}
         <div class="info-card">
@@ -342,7 +354,7 @@
             </div>
             <div class="info-item">
                 <span class="info-label">Mata Pelajaran</span>
-                <span class="info-val">{{ $pembelajaran->mataPelajaran->nama ?? '-' }}</span>
+                <span class="info-val">{{ $pembelajaran->mataPelajaran->nama_mapel ?? '-' }}</span>
             </div>
             <div class="info-item">
                 <span class="info-label">Guru</span>
@@ -459,7 +471,7 @@
                                     </td>
                                     <td>
                                         <select name="absensi[{{ $i }}][status]" onchange="updateStatus(this)"
-                                            class="status-select">
+                                            class="status-select" @if ($readOnly) disabled @endif>
                                             @foreach (['Hadir', 'Sakit', 'Izin', 'Alpha', 'Dispensasi'] as $st)
                                                 <option value="{{ $st }}"
                                                     {{ ($abs ? $abs->status : 'Hadir') === $st ? 'selected' : '' }}>
@@ -469,25 +481,34 @@
                                         </select>
                                     </td>
                                     <td>
+
                                         <input type="text" name="absensi[{{ $i }}][keterangan]"
-                                            value="{{ $abs?->keterangan }}" placeholder="Opsional..." class="ket-input">
+                                            value="{{ $abs?->keterangan }}" placeholder="Opsional..." class="ket-input"
+                                            @if ($readOnly) disabled @endif>
+
                                     </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
+                    </table>
                 </div>
-                <div style="display:flex;justify-content:flex-end;padding:16px 22px;border-top:1px solid #f3f4f6">
-                    <button type="submit" class="btn-save">
-                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                            stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                        Simpan Pertemuan ke-{{ $pertemuan }}
-                    </button>
-                </div>
+
+                @if ($canEdit)
+                    <div style="display:flex;justify-content:flex-end;padding:16px 22px;border-top:1px solid #f3f4f6">
+                        <button type="submit" class="btn-save">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Simpan Pertemuan ke-{{ $pertemuan }}
+                        </button>
+                    </div>
+                @endif
             </form>
         </div>
+        </form>
+    </div>
     </div>
 
     @push('scripts')

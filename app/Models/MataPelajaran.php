@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class MataPelajaran extends Model
 {
-    protected $table = 'mata_pelajarans';
+    protected $table = 'mata_pelajaran';
 
     protected $fillable = [
-        'kode', 'nama', 'kelompok', 'kkm', 'jam_per_minggu', 'guru_id',
+        'kode','nama_mapel', 'kelompok','urutan', 'kkm', 'jam_per_minggu', 'guru_id',
     ];
 
     public function guru()

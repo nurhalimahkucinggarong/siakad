@@ -9,18 +9,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
-    /*
-    |--------------------------------------------------------------------------
-    | ROLE MIDDLEWARE
-    |--------------------------------------------------------------------------
-    |
-    | Middleware ini memproteksi route berdasarkan role user.
-    |
-    | Cara pemakaian di route:
-    |   ->middleware('role:admin')
-    |   ->middleware('role:admin,guru')
-    |
-    */
 
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {

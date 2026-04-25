@@ -434,7 +434,7 @@
             </div>
         @endif
 
-        {{-- Filter — tombol Tampilkan + Rekap berdampingan --}}
+
         <div class="filter-card">
             <form method="GET" action="{{ route('absensi.guru.index') }}"
                 style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;">
@@ -442,154 +442,173 @@
                     <label class="filter-label">Tanggal</label>
                     <input type="date" name="tanggal" value="{{ $tanggal }}" class="filter-input">
                 </div>
-                {{-- Tombol Rekap --}}
-                <a href="{{ route('absensi.guru.rekap') }}" class="btn-rekap">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    📊 Rekap Absensi
-                </a>
-                {{-- Tombol Tampilkan --}}
-                <button type="submit" class="btn-filter">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    Tampilkan
-                </button>
 
+                <div>
+                    <label class="filter-label">Filter Guru</label>
+                    <select name="guru_id" class="filter-input">
+                        <option value="">Semua Guru</option>
+                        @foreach ($allGurus as $g)
+                            <option value="{{ $g->id }}" {{ $guru_id == $g->id ? 'selected' : '' }}>
+                                {{ $g->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    @hasanyrole('admin|Kepala Sekolah')
+                        {{-- Tombol Rekap --}}
+                        <a href="{{ route('absensi.guru.rekap') }}" class="btn-rekap">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            📊 Rekap Absensi
+
+                        </a>
+                    @endhasanyrole
+                    {{-- Tombol Tampilkan --}}
+                    <button type="submit" class="btn-filter">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        Tampilkan
+                    </button>
             </form>
         </div>
+    </div>
+    {{-- Stat Cards --}}
+    <div class="stat-grid">
+        <div class="stat-card gray">
+            <div class="stat-num">{{ $stats['total'] }}</div>
+            <div class="stat-desc">Total Guru</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-num">{{ $stats['Hadir'] }}</div>
+            <div class="stat-desc">✅ Hadir</div>
+        </div>
+        <div class="stat-card yellow">
+            <div class="stat-num">{{ $stats['Sakit'] }}</div>
+            <div class="stat-desc">🤒 Sakit</div>
+        </div>
+        <div class="stat-card blue">
+            <div class="stat-num">{{ $stats['Izin'] }}</div>
+            <div class="stat-desc">📝 Izin</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-num">{{ $stats['Alpha'] }}</div>
+            <div class="stat-desc">❌ Alpha</div>
+        </div>
+    </div>
 
-        {{-- Stat Cards --}}
-        <div class="stat-grid">
-            <div class="stat-card gray">
-                <div class="stat-num">{{ $stats['total'] }}</div>
-                <div class="stat-desc">Total Guru</div>
-            </div>
-            <div class="stat-card green">
-                <div class="stat-num">{{ $stats['Hadir'] }}</div>
-                <div class="stat-desc">✅ Hadir</div>
-            </div>
-            <div class="stat-card yellow">
-                <div class="stat-num">{{ $stats['Sakit'] }}</div>
-                <div class="stat-desc">🤒 Sakit</div>
-            </div>
-            <div class="stat-card blue">
-                <div class="stat-num">{{ $stats['Izin'] }}</div>
-                <div class="stat-desc">📝 Izin</div>
-            </div>
-            <div class="stat-card red">
-                <div class="stat-num">{{ $stats['Alpha'] }}</div>
-                <div class="stat-desc">❌ Alpha</div>
+    {{-- Tabel --}}
+    <div class="main-card">
+        <div class="main-card-head">
+            <div>
+                <div class="main-card-title">
+                    <div class="main-card-dot"></div>
+                    Daftar Hadir Guru
+                </div>
+                <div class="main-card-sub">
+                    {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}
+                </div>
             </div>
         </div>
 
-        {{-- Tabel --}}
-        <div class="main-card">
-            <div class="main-card-head">
-                <div>
-                    <div class="main-card-title">
-                        <div class="main-card-dot"></div>
-                        Daftar Hadir Guru
-                    </div>
-                    <div class="main-card-sub">
-                        {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}
-                    </div>
-                </div>
+        @if ($gurus->isEmpty())
+            <div class="empty-state">
+                <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <p style="font-weight:700;font-size:.875rem;">Belum ada data guru</p>
+                <p style="font-size:.78rem;margin-top:4px;">Tambahkan data guru di menu
+                    <a href="{{ route('guru.index') }}" style="color:#6366f1;">Data Guru</a>
+                </p>
             </div>
-
-            @if ($gurus->isEmpty())
-                <div class="empty-state">
-                    <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                    <p style="font-weight:700;font-size:.875rem;">Belum ada data guru</p>
-                    <p style="font-size:.78rem;margin-top:4px;">Tambahkan data guru di menu
-                        <a href="{{ route('guru.index') }}" style="color:#6366f1;">Data Guru</a>
-                    </p>
-                </div>
-            @else
-                <form method="POST" action="{{ route('absensi.guru.store') }}">
-                    @csrf
-                    <input type="hidden" name="tanggal" value="{{ $tanggal }}">
-                    <div style="overflow-x:auto;">
-                        <table class="abs-table">
-                            <thead>
+        @else
+            <form method="POST" action="{{ route('absensi.guru.store') }}">
+                @csrf
+                <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+                <div style="overflow-x:auto;">
+                    <table class="abs-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">#</th>
+                                <th>Nama Guru</th>
+                                <th>Mata Pelajaran</th>
+                                <th>Status</th>
+                                <th>Keterangan</th>
+                                <th>Diisi Oleh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($gurus as $i => $guru)
+                                @php
+                                    $absensi = $guru->absensiHari->first();
+                                    $sudahAbsen = !is_null($absensi);
+                                    $isKepSek = auth()->user()->hasRole('kepala_sekolah');
+                                    $locked = $isKepSek || ($isGuru && $sudahAbsen && $absensi->diisi_oleh === 'admin');
+                                @endphp
                                 <tr>
-                                    <th style="width:40px;">#</th>
-                                    <th>Nama Guru</th>
-                                    <th>Mata Pelajaran</th>
-                                    <th>Status</th>
-                                    <th>Keterangan</th>
-                                    <th>Diisi Oleh</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($gurus as $i => $guru)
-                                    @php
-                                        $absensi = $guru->absensiHari->first();
-                                        $sudahAbsen = !is_null($absensi);
-                                        $locked = $isGuru && $sudahAbsen && $absensi->diisi_oleh === 'admin';
-                                    @endphp
-                                    <tr>
-                                        <td style="color:#d1d5db;font-weight:700;">{{ $i + 1 }}</td>
-                                        <td>
+                                    <td style="color:#d1d5db;font-weight:700;">{{ $i + 1 }}</td>
+                                    <td>
+                                        {{-- guru_id hanya dikirim jika tidak locked --}}
+                                        @if (!$locked)
                                             <input type="hidden" name="absensi[{{ $i }}][guru_id]"
                                                 value="{{ $guru->id }}">
-                                            <div style="display:flex;align-items:center;gap:10px;">
-                                                <div class="avatar-circle"
-                                                    style="background:{{ ['linear-gradient(135deg,#6366f1,#8b5cf6)', 'linear-gradient(135deg,#10b981,#0d9488)', 'linear-gradient(135deg,#f59e0b,#ea580c)', 'linear-gradient(135deg,#3b82f6,#0ea5e9)'][crc32($guru->nama) % 4] }}">
-                                                    {{ strtoupper(substr($guru->nama, 0, 2)) }}
-                                                </div>
-                                                <span style="font-weight:600;color:#111827;">{{ $guru->nama }}</span>
+                                        @endif
+                                        <div style="display:flex;align-items:center;gap:10px;">
+                                            <div class="avatar-circle"
+                                                style="background:{{ ['linear-gradient(135deg,#6366f1,#8b5cf6)', 'linear-gradient(135deg,#10b981,#0d9488)', 'linear-gradient(135deg,#f59e0b,#ea580c)', 'linear-gradient(135deg,#3b82f6,#0ea5e9)'][crc32($guru->nama) % 4] }}">
+                                                {{ strtoupper(substr($guru->nama, 0, 2)) }}
                                             </div>
-                                        </td>
-                                        <td>
-                                            <span class="mapel-badge">{{ $guru->pelajaran ?? '-' }}</span>
-                                        </td>
-                                        <td>
-                                            <select name="absensi[{{ $i }}][status]"
-                                                onchange="updateStatus(this)" class="status-select"
-                                                {{ $locked ? 'disabled' : '' }}>
-                                                @foreach (['Hadir', 'Sakit', 'Izin', 'Alpha'] as $st)
-                                                    <option value="{{ $st }}"
-                                                        {{ ($absensi ? $absensi->status : 'Hadir') === $st ? 'selected' : '' }}>
-                                                        {{ $st }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @if ($locked)
-                                                <input type="hidden" name="absensi[{{ $i }}][status]"
-                                                    value="{{ $absensi->status }}">
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <input type="text" name="absensi[{{ $i }}][keterangan]"
-                                                value="{{ $absensi?->keterangan }}" placeholder="Opsional..."
-                                                class="ket-input" {{ $locked ? 'disabled' : '' }}>
-                                        </td>
-                                        <td>
-                                            @if ($sudahAbsen)
-                                                <span
-                                                    class="badge-diisi {{ $absensi->diisi_oleh === 'admin' ? 'badge-admin' : 'badge-guru' }}">
-                                                    {{ $absensi->diisi_oleh === 'admin' ? '👤 Admin' : '🧑‍🏫 Guru' }}
-                                                </span>
-                                            @else
-                                                <span style="color:#d1d5db;font-size:.75rem;">—</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    <div style="display:flex;justify-content:flex-end;padding:16px 22px;border-top:1px solid #f3f4f6;">
+                                            <span style="font-weight:600;color:#111827;">{{ $guru->nama }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="mapel-badge">
+                                            {{ \DB::table('pembelajaran')->where('pembelajaran.guru_id', $guru->id)->join('mata_pelajaran', 'pembelajaran.mata_pelajaran_id', '=', 'mata_pelajaran.id')->pluck('mata_pelajaran.nama_mapel')->unique()->join(', ') ?:
+                                                '-' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {{-- Select tidak dikirim jika locked, jadi tidak ada name-nya --}}
+                                        <select {{ !$locked ? 'name=absensi[' . $i . '][status]' : '' }}
+                                            onchange="updateStatus(this)" class="status-select"
+                                            {{ $locked ? 'disabled' : '' }}>
+                                            @foreach (['Hadir', 'Sakit', 'Izin', 'Alpha'] as $st)
+                                                <option value="{{ $st }}"
+                                                    {{ ($absensi ? $absensi->status : 'Hadir') === $st ? 'selected' : '' }}>
+                                                    {{ $st }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input {{ !$locked ? 'name=absensi[' . $i . '][keterangan]' : '' }} type="text"
+                                            value="{{ $absensi?->keterangan }}" placeholder="Opsional..."
+                                            class="ket-input" {{ $locked ? 'disabled' : '' }}>
+                                    </td>
+                                    <td>
+                                        @if ($sudahAbsen)
+                                            <span
+                                                class="badge-diisi {{ $absensi->diisi_oleh === 'admin' ? 'badge-admin' : 'badge-guru' }}">
+                                                {{ $absensi->diisi_oleh === 'admin' ? '👤 Admin' : '🧑‍🏫 Guru' }}
+                                            </span>
+                                        @else
+                                            <span style="color:#d1d5db;font-size:.75rem;">—</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <div style="display:flex;justify-content:flex-end;padding:16px 22px;border-top:1px solid #f3f4f6;">
+                    @hasanyrole('admin|guru')
                         <button type="submit" class="btn-save">
                             <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                 stroke-width="2">
@@ -597,10 +616,11 @@
                             </svg>
                             Simpan Absensi
                         </button>
-                    </div>
-                </form>
-            @endif
-        </div>
+                    @endhasanyrole
+                </div>
+            </form>
+        @endif
+    </div>
 
     </div>
 

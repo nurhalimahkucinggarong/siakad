@@ -144,11 +144,19 @@
                 <p class="text-xs text-gray-500 font-mono mb-1">{{ $guru->kode }}</p>
                 <p class="text-xs text-gray-400">NPYP: {{ $guru->npyp }}</p>
 
+                @if($guru->keterangan)
+                <div class="mt-3">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
+                        {{ $guru->keterangan }}
+                    </span>
+                </div>
+                @endif
+
                 <div class="w-full border-t border-gray-100 mt-5 pt-5">
                     <p class="section-title">Mata Pelajaran</p>
                     <div class="flex flex-wrap gap-2 justify-center">
-                        @forelse($guru->mataPelajarans as $m)
-                            <span class="badge-mapel">{{ $m->nama }}</span>
+                        @forelse($guru->mataPelajaran as $m)
+                            <span class="badge-mapel">{{ $m->nama_mapel }}</span>
                         @empty
                             <span class="text-gray-400 text-sm">Belum ada mata pelajaran</span>
                         @endforelse
@@ -188,6 +196,26 @@
                         <div class="info-card">
                             <p class="info-label">No. Telepon</p>
                             <p class="info-value">{{ $guru->no_telp ?? '—' }}</p>
+                        </div>
+                        <div class="info-card">
+                            <p class="info-label">Tempat Lahir</p>
+                            <p class="info-value">{{ $guru->tempat_lahir ?? '—' }}</p>
+                        </div>
+                        <div class="info-card">
+                            <p class="info-label">Tanggal Lahir</p>
+                            <p class="info-value">
+                                {{ $guru->tanggal_lahir ? \Carbon\Carbon::parse($guru->tanggal_lahir)->translatedFormat('d F Y') : '—' }}
+                            </p>
+                        </div>
+                        <div class="info-card">
+                            <p class="info-label">Pendidikan</p>
+                            <p class="info-value">{{ $guru->pendidikan ?? '—' }}</p>
+                        </div>
+                        <div class="info-card">
+                            <p class="info-label">Tanggal Mulai Kerja</p>
+                            <p class="info-value">
+                                {{ $guru->tanggal_mulai_kerja ? \Carbon\Carbon::parse($guru->tanggal_mulai_kerja)->translatedFormat('d F Y') : '—' }}
+                            </p>
                         </div>
                     </div>
                 </div>

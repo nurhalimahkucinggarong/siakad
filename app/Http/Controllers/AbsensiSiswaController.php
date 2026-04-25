@@ -5,41 +5,116 @@ namespace App\Http\Controllers;
 use App\Models\AbsensiSiswa;
 use App\Models\Pembelajaran;
 use App\Models\Siswa;
+use App\Models\Kelas;
+use App\Models\Guru;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class AbsensiSiswaController extends Controller
 {
-    /**
-     * Pilih pembelajaran (kelas + mapel) dulu sebelum absen.
-     */
+    
+    private function getKelasSaya()
+    {
+        $user = auth()->user();
+        if (!$user->hasRole('wali_kelas')) return null;
+        return Kelas::where('wali_kelas_id', $user->guru_id)->first();
+    }
+
+    private function isWaliMurid(): bool
+    {
+        return auth()->user()->hasRole('wali_murid');
+    }
+
+    private function isKepalaSekolah(): bool
+    {
+        return auth()->user()->hasRole('kepala_sekolah');
+    }
+
+    private function isReadOnly(): bool
+    {
+        return $this->isWaliMurid() || $this->isKepalaSekolah();
+    }
+
+    private function getGuruLogin()
+    {
+        return Guru::where('email', auth()->user()->email)->first();
+    }
+
+    
+
+    // =========================================================================
+    // INDEX — daftar pembelajaran (kartu pilih absensi)
+    // =========================================================================
+
     public function index(Request $request)
     {
-        $pembelajaranList = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
-            ->orderBy('kelas_id')
-            ->get();
+        $user      = auth()->user();
+        $kelasSaya = $this->getKelasSaya();
+
+        $query = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
+            ->orderBy('kelas_id');
+
+        if ($user->hasRole('guru')) {
+            // Guru hanya lihat pembelajaran yang dia ampu
+            $guru = $this->getGuruLogin();
+            $query->where('guru_id', $guru?->id);
+
+        } elseif ($kelasSaya) {
+            $query->where('kelas_id', $kelasSaya->id);
+
+        } elseif ($this->isWaliMurid()) {
+            $anakSiswa = Siswa::find($user->siswa_id);
+            if ($anakSiswa) {
+                $query->where('kelas_id', $anakSiswa->kelas_id);
+            }
+        }
+
+        $pembelajaranList = $query->get();
 
         return view('absensisiswa', compact('pembelajaranList'));
     }
 
-    /**
-     * Form absensi per pembelajaran (per pertemuan).
-     */
+    // =========================================================================
+    // FORM — form input absensi per pertemuan
+    // =========================================================================
+
     public function form(Request $request, $pembelajaran_id)
     {
         $pembelajaran = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
             ->findOrFail($pembelajaran_id);
 
-        // Ambil siswa dari kelas pembelajaran ini
-        $siswas = Siswa::where('di_kelas', $pembelajaran->kelas->nama_kelas)
-            ->orderBy('nama_lengkap')
-            ->get();
+        $user      = auth()->user();
+        $kelasSaya = $this->getKelasSaya();
 
-        // Hitung pertemuan berikutnya
+        // Proteksi: guru hanya bisa akses pembelajaran miliknya
+        if ($user->hasRole('guru')) {
+            $guru = $this->getGuruLogin();
+            if ($pembelajaran->guru_id !== $guru?->id) {
+                abort(403, 'Anda tidak memiliki akses ke pembelajaran ini.');
+            }
+        }
+
+        // Proteksi: wali kelas hanya bisa akses kelas yang diampu
+        if ($kelasSaya && $pembelajaran->kelas_id !== $kelasSaya->id) {
+            abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+        }
+
+        // Wali murid: pastikan pembelajaran sesuai kelas anaknya, hanya tampilkan anak sendiri
+        if ($this->isWaliMurid()) {
+            $anakSiswa = Siswa::find($user->siswa_id);
+            if (!$anakSiswa || $pembelajaran->kelas_id !== $anakSiswa->kelas_id) {
+                abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+            }
+            $siswas = Siswa::where('id', $anakSiswa->id)->get();
+        } else {
+            $siswas = Siswa::where('kelas_id', $pembelajaran->kelas_id)
+                ->orderBy('nama_lengkap')
+                ->get();
+        }
+
         $pertemuanTerakhir = AbsensiSiswa::where('pembelajaran_id', $pembelajaran_id)
             ->max('pertemuan_ke') ?? 0;
 
-        // Ambil semua pertemuan yang sudah ada
         $pertemuanList = AbsensiSiswa::where('pembelajaran_id', $pembelajaran_id)
             ->select('pertemuan_ke', 'tanggal')
             ->distinct()
@@ -48,10 +123,9 @@ class AbsensiSiswaController extends Controller
             ->unique('pertemuan_ke');
 
         $pertemuanBaru = $pertemuanTerakhir + 1;
-        $tanggal = $request->get('tanggal', today()->toDateString());
-        $pertemuan = $request->get('pertemuan', $pertemuanBaru);
+        $tanggal       = $request->get('tanggal', today()->toDateString());
+        $pertemuan     = $request->get('pertemuan', $pertemuanBaru);
 
-        // Ambil absensi yang sudah ada untuk pertemuan ini
         $absensiExisting = AbsensiSiswa::where('pembelajaran_id', $pembelajaran_id)
             ->where('pertemuan_ke', $pertemuan)
             ->get()
@@ -63,19 +137,41 @@ class AbsensiSiswaController extends Controller
         ));
     }
 
-    /**
-     * Simpan absensi per pertemuan.
-     */
+    // =========================================================================
+    // STORE — simpan absensi
+    // =========================================================================
+
     public function store(Request $request)
     {
+   
+    if (!auth()->user()->hasRole('guru')) {
+        abort(403, 'Hanya guru yang dapat menyimpan absensi.');
+    }
         $request->validate([
-            'pembelajaran_id' => 'required|exists:pembelajaran,id',
-            'pertemuan_ke'    => 'required|integer|min:1',
-            'tanggal'         => 'required|date',
-            'absensi'         => 'required|array',
+            'pembelajaran_id'    => 'required|exists:pembelajaran,id',
+            'pertemuan_ke'       => 'required|integer|min:1',
+            'tanggal'            => 'required|date',
+            'absensi'            => 'required|array',
             'absensi.*.siswa_id' => 'required|exists:siswa,id',
             'absensi.*.status'   => 'required|in:Hadir,Sakit,Izin,Alpha,Dispensasi',
         ]);
+
+        $pembelajaran = Pembelajaran::findOrFail($request->pembelajaran_id);
+        $user         = auth()->user();
+        $kelasSaya    = $this->getKelasSaya();
+
+        // Proteksi: guru hanya bisa simpan pembelajaran miliknya
+        if ($user->hasRole('guru')) {
+            $guru = $this->getGuruLogin();
+            if ($pembelajaran->guru_id !== $guru?->id) {
+                abort(403, 'Anda tidak memiliki akses ke pembelajaran ini.');
+            }
+        }
+
+        // Proteksi: wali kelas hanya bisa akses kelas yang diampu
+        if ($kelasSaya && $pembelajaran->kelas_id !== $kelasSaya->id) {
+            abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+        }
 
         foreach ($request->absensi as $item) {
             AbsensiSiswa::updateOrCreate(
@@ -85,9 +181,9 @@ class AbsensiSiswaController extends Controller
                     'pertemuan_ke'    => $request->pertemuan_ke,
                 ],
                 [
-                    'tanggal'     => $request->tanggal,
-                    'status'      => $item['status'],
-                    'keterangan'  => $item['keterangan'] ?? null,
+                    'tanggal'    => $request->tanggal,
+                    'status'     => $item['status'],
+                    'keterangan' => $item['keterangan'] ?? null,
                 ]
             );
         }
@@ -97,16 +193,35 @@ class AbsensiSiswaController extends Controller
             ->with('success', "Absensi pertemuan ke-{$request->pertemuan_ke} berhasil disimpan.");
     }
 
-    /**
-     * Rekap absensi per pembelajaran — tampilan seperti kertas absensi.
-     */
+    // =========================================================================
+    // REKAP — rekap absensi per pembelajaran
+    // =========================================================================
+
     public function rekap(Request $request)
     {
         $pembelajaran_id = $request->get('pembelajaran_id');
+        $user            = auth()->user();
+        $kelasSaya       = $this->getKelasSaya();
 
-        $pembelajaranList = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
-            ->orderBy('kelas_id')
-            ->get();
+        $query = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
+            ->orderBy('kelas_id');
+
+        if ($user->hasRole('guru')) {
+            // Guru hanya lihat pembelajaran yang dia ampu
+            $guru = $this->getGuruLogin();
+            $query->where('guru_id', $guru?->id);
+
+        } elseif ($kelasSaya) {
+            $query->where('kelas_id', $kelasSaya->id);
+
+        } elseif ($this->isWaliMurid()) {
+            $anakSiswa = Siswa::find($user->siswa_id);
+            if ($anakSiswa) {
+                $query->where('kelas_id', $anakSiswa->kelas_id);
+            }
+        }
+
+        $pembelajaranList = $query->get();
 
         $pembelajaran = null;
         $siswas       = collect();
@@ -116,9 +231,26 @@ class AbsensiSiswaController extends Controller
             $pembelajaran = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
                 ->findOrFail($pembelajaran_id);
 
-            $siswas = Siswa::where('di_kelas', $pembelajaran->kelas->nama_kelas)
-                ->orderBy('nama_lengkap')
-                ->get();
+            // Proteksi: guru hanya bisa akses rekap pembelajaran miliknya
+            if ($user->hasRole('guru')) {
+                $guru = $this->getGuruLogin();
+                if ($pembelajaran->guru_id !== $guru?->id) {
+                    abort(403, 'Anda tidak memiliki akses ke pembelajaran ini.');
+                }
+            }
+
+            if ($kelasSaya && $pembelajaran->kelas_id !== $kelasSaya->id) {
+                abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+            }
+
+            // Wali murid hanya lihat anaknya saja
+            if ($this->isWaliMurid()) {
+                $siswas = Siswa::where('id', $user->siswa_id)->get();
+            } else {
+                $siswas = Siswa::where('kelas_id', $pembelajaran->kelas_id)
+                    ->orderBy('nama_lengkap')
+                    ->get();
+            }
 
             $pertemuans = AbsensiSiswa::where('pembelajaran_id', $pembelajaran_id)
                 ->select('pertemuan_ke', 'tanggal')
@@ -127,7 +259,6 @@ class AbsensiSiswaController extends Controller
                 ->get()
                 ->unique('pertemuan_ke');
 
-            // Attach absensi ke setiap siswa
             $allAbsensi = AbsensiSiswa::where('pembelajaran_id', $pembelajaran_id)
                 ->get()
                 ->groupBy('siswa_id');
@@ -143,15 +274,30 @@ class AbsensiSiswaController extends Controller
         ));
     }
 
-    /**
-     * Export CSV rekap.
-     */
+    // =========================================================================
+    // EXPORT CSV
+    // =========================================================================
+
     public function exportCsv(Request $request)
     {
         $pembelajaran_id = $request->get('pembelajaran_id');
-        $pembelajaran = Pembelajaran::with(['kelas', 'mataPelajaran'])->findOrFail($pembelajaran_id);
+        $pembelajaran    = Pembelajaran::with(['kelas', 'mataPelajaran'])->findOrFail($pembelajaran_id);
 
-        $siswas = Siswa::where('di_kelas', $pembelajaran->kelas->nama_kelas)
+        $user      = auth()->user();
+        $kelasSaya = $this->getKelasSaya();
+
+        if ($user->hasRole('guru')) {
+            $guru = $this->getGuruLogin();
+            if ($pembelajaran->guru_id !== $guru?->id) {
+                abort(403, 'Anda tidak memiliki akses ke pembelajaran ini.');
+            }
+        }
+
+        if ($kelasSaya && $pembelajaran->kelas_id !== $kelasSaya->id) {
+            abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+        }
+
+        $siswas = Siswa::where('kelas_id', $pembelajaran->kelas_id)
             ->orderBy('nama_lengkap')->get();
 
         $pertemuans = AbsensiSiswa::where('pembelajaran_id', $pembelajaran_id)
@@ -175,9 +321,9 @@ class AbsensiSiswaController extends Controller
 
             foreach ($siswas as $i => $siswa) {
                 $absensi = $allAbsensi[$siswa->id] ?? collect();
-                $row = [$i + 1, $siswa->niss, $siswa->nisn, $siswa->nama_lengkap];
+                $row     = [$i + 1, $siswa->niss, $siswa->nisn, $siswa->nama_lengkap];
                 foreach ($pertemuans as $p) {
-                    $a = $absensi->firstWhere('pertemuan_ke', $p->pertemuan_ke);
+                    $a     = $absensi->firstWhere('pertemuan_ke', $p->pertemuan_ke);
                     $row[] = $a ? substr($a->status, 0, 1) : '-';
                 }
                 $row[] = $absensi->where('status', 'Hadir')->count();
@@ -192,32 +338,49 @@ class AbsensiSiswaController extends Controller
 
         return response()->stream($callback, 200, $headers);
     }
-    
 
-public function cetakNilai(Request $request)
-{
-    $pembelajaran_id = $request->pembelajaran_id;
-    $pembelajaran    = \App\Models\Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
-                        ->findOrFail($pembelajaran_id);
+    // =========================================================================
+    // CETAK PDF
+    // =========================================================================
 
-    $pertemuans = \App\Models\AbsensiSiswa::where('pembelajaran_id', $pembelajaran_id)
-                    ->select('pertemuan_ke', 'tanggal')
-                    ->distinct()
-                    ->orderBy('pertemuan_ke')
-                    ->get();
+    public function cetakNilai(Request $request)
+    {
+        $pembelajaran_id = $request->pembelajaran_id;
+        $pembelajaran    = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
+            ->findOrFail($pembelajaran_id);
 
-    $siswas = $pembelajaran->kelas->siswas()
-                ->with(['absensiSiswa' => fn($q) =>  // ← ganti absensiMapel → absensiSiswa
-                    $q->where('pembelajaran_id', $pembelajaran_id)
-                ])
-                ->get();
+        $user      = auth()->user();
+        $kelasSaya = $this->getKelasSaya();
 
-    $pdf = Pdf::loadView('rekap_absensisiswa_pdf', compact(
-            'pembelajaran', 'pertemuans', 'siswas'
-        ))
-        ->setPaper([0, 0, 612.28, 935.43], 'portrait')
-        ->setOptions(['defaultFont' => 'serif', 'isHtml5ParserEnabled' => true]);
+        if ($user->hasRole('guru')) {
+            $guru = $this->getGuruLogin();
+            if ($pembelajaran->guru_id !== $guru?->id) {
+                abort(403, 'Anda tidak memiliki akses ke pembelajaran ini.');
+            }
+        }
 
-    return $pdf->download('daftar-nilai-' . $pembelajaran->kelas->nama_kelas . '.pdf');
-}
+        if ($kelasSaya && $pembelajaran->kelas_id !== $kelasSaya->id) {
+            abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+        }
+
+        $pertemuans = AbsensiSiswa::where('pembelajaran_id', $pembelajaran_id)
+            ->select('pertemuan_ke', 'tanggal')
+            ->distinct()
+            ->orderBy('pertemuan_ke')
+            ->get();
+
+        $siswas = $pembelajaran->kelas->siswa()
+            ->with(['absensiSiswa' => fn($q) =>
+                $q->where('pembelajaran_id', $pembelajaran_id)
+            ])
+            ->get();
+
+        $pdf = Pdf::loadView('rekap_absensisiswa_pdf', compact(
+                'pembelajaran', 'pertemuans', 'siswas'
+            ))
+            ->setPaper([0, 0, 612.28, 935.43], 'portrait')
+            ->setOptions(['defaultFont' => 'serif', 'isHtml5ParserEnabled' => true]);
+
+        return $pdf->download('daftar-nilai-' . $pembelajaran->kelas->nama_kelas . '.pdf');
+    }
 }

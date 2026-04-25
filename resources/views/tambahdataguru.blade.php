@@ -108,7 +108,7 @@
             @csrf
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                {{-- Kolom Kiri --}}
+                {{-- Kolom Kiri: Identitas Guru --}}
                 <div class="section-card">
                     <div class="section-title">Identitas Guru</div>
 
@@ -128,11 +128,16 @@
                     <input type="email" name="email" class="input-field" placeholder="Masukkan Email Guru"
                         value="{{ old('email') }}">
 
-                    <label class="field-label">Password</label>
-                    <input type="password" name="password" class="input-field" placeholder="Masukkan Password Guru">
+                    <label class="field-label">Tempat Lahir</label>
+                    <input type="text" name="tempat_lahir" class="input-field" placeholder="Masukkan Tempat Lahir"
+                        value="{{ old('tempat_lahir') }}">
+
+                    <label class="field-label">Tanggal Lahir</label>
+                    <input type="date" name="tanggal_lahir" class="input-field"
+                        value="{{ old('tanggal_lahir') }}">
                 </div>
 
-                {{-- Kolom Kanan --}}
+                {{-- Kolom Kanan: Informasi Tambahan --}}
                 <div class="section-card">
                     <div class="section-title">Informasi Tambahan</div>
 
@@ -144,24 +149,42 @@
                     <select name="jabatan" class="input-field">
                         <option value="">Pilih Jabatan</option>
                         <option value="guru" {{ old('jabatan') == 'guru' ? 'selected' : '' }}>Guru</option>
-                        <option value="wali kelas" {{ old('jabatan') == 'wali kelas' ? 'selected' : '' }}>Wali Kelas
-                        </option>
-                        <option value="kepala sekolah" {{ old('jabatan') == 'kepala sekolah' ? 'selected' : '' }}>Kepala
-                            Sekolah</option>
+                        <option value="wali kelas" {{ old('jabatan') == 'wali kelas' ? 'selected' : '' }}>Wali Kelas</option>
+                        <option value="kepala sekolah" {{ old('jabatan') == 'kepala sekolah' ? 'selected' : '' }}>Kepala Sekolah</option>
                     </select>
 
                     <label class="field-label">Jenis Kelamin</label>
                     <select name="jenis_kelamin" class="input-field">
                         <option value="">Pilih Jenis Kelamin</option>
-                        <option value="laki-laki" {{ old('jenis_kelamin') == 'laki-laki' ? 'selected' : '' }}>Laki-laki
-                        </option>
-                        <option value="perempuan" {{ old('jenis_kelamin') == 'perempuan' ? 'selected' : '' }}>Perempuan
-                        </option>
+                        <option value="laki-laki" {{ old('jenis_kelamin') == 'laki-laki' ? 'selected' : '' }}>Laki-laki</option>
+                        <option value="perempuan" {{ old('jenis_kelamin') == 'perempuan' ? 'selected' : '' }}>Perempuan</option>
                     </select>
 
                     <label class="field-label">No Telepon</label>
                     <input type="tel" name="no_telp" class="input-field" placeholder="Masukkan No Telepon Guru"
                         value="{{ old('no_telp') }}">
+
+                    <label class="field-label">Pendidikan</label>
+                    <select name="pendidikan" class="input-field">
+                        <option value="">Pilih Pendidikan</option>
+                        <option value="SMA" {{ old('pendidikan') == 'SMA' ? 'selected' : '' }}>SMA</option>
+                        <option value="SMK" {{ old('pendidikan') == 'SMK' ? 'selected' : '' }}>SMK</option>
+                        <option value="MA" {{ old('pendidikan') == 'MA' ? 'selected' : '' }}>MA</option>
+                        <option value="MTs" {{ old('pendidikan') == 'MTs' ? 'selected' : '' }}>MTs</option>
+                        <option value="D3" {{ old('pendidikan') == 'D3' ? 'selected' : '' }}>D3</option>
+                        <option value="S1" {{ old('pendidikan') == 'S1' ? 'selected' : '' }}>S1</option>
+                        <option value="S2" {{ old('pendidikan') == 'S2' ? 'selected' : '' }}>S2</option>
+                        <option value="S3" {{ old('pendidikan') == 'S3' ? 'selected' : '' }}>S3</option>
+                    </select>
+
+                    <label class="field-label">Tanggal Mulai Kerja</label>
+                    <input type="date" name="tanggal_mulai_kerja" class="input-field"
+                        value="{{ old('tanggal_mulai_kerja') }}">
+
+                    <label class="field-label">Keterangan</label>
+                    <input type="text" name="keterangan" class="input-field"
+                        placeholder="Contoh: Tata Usaha, Operator Sekolah, dll"
+                        value="{{ old('keterangan') }}">
                 </div>
 
             </div>

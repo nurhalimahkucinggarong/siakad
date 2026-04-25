@@ -13,7 +13,6 @@
             padding: 28px 24px 48px;
         }
 
-        /* ── Header ── */
         .akt-header {
             display: flex;
             align-items: flex-start;
@@ -69,7 +68,6 @@
             background: #f5f3ff;
         }
 
-        /* ── Main Layout ── */
         .akt-grid {
             display: grid;
             grid-template-columns: 1fr 300px;
@@ -83,7 +81,6 @@
             }
         }
 
-        /* ── Summary Cards ── */
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -128,7 +125,6 @@
             letter-spacing: .06em;
         }
 
-        /* ── Filter Bar ── */
         .filter-bar {
             display: flex;
             gap: 8px;
@@ -156,7 +152,6 @@
             color: white;
         }
 
-        /* ── Timeline Panel ── */
         .timeline-panel {
             background: white;
             border-radius: 18px;
@@ -202,7 +197,6 @@
             padding: 4px 0;
         }
 
-        /* ── Timeline Item sebagai link ── */
         a.tl-item {
             display: flex;
             align-items: flex-start;
@@ -293,7 +287,6 @@
             font-size: .82rem;
         }
 
-        /* ── Notifikasi Panel (kanan) ── */
         .notif-panel {
             background: white;
             border-radius: 18px;
@@ -390,7 +383,7 @@
         }
     </style>
 
-    {{-- Feather Icons SVG Sprite --}}
+    {{-- SVG Sprite --}}
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
         <symbol id="fi-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
@@ -404,13 +397,6 @@
             <line x1="16" y1="2" x2="16" y2="6" />
             <line x1="8" y1="2" x2="8" y2="6" />
             <line x1="3" y1="10" x2="21" y2="10" />
-        </symbol>
-        <symbol id="fi-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" />
-            <rect x="14" y="3" width="7" height="7" />
-            <rect x="14" y="14" width="7" height="7" />
-            <rect x="3" y="14" width="7" height="7" />
         </symbol>
         <symbol id="fi-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
@@ -462,17 +448,7 @@
 
         {{-- Summary Cards --}}
         <div class="summary-grid">
-            <div class="summary-card">
-                <div class="summary-icon" style="background:#eef2ff;color:#6366f1">
-                    <svg width="18" height="18">
-                        <use href="#fi-users" />
-                    </svg>
-                </div>
-                <div>
-                    <div class="summary-val">{{ $summary['siswa'] }}</div>
-                    <div class="summary-lbl">Siswa</div>
-                </div>
-            </div>
+
             <div class="summary-card">
                 <div class="summary-icon" style="background:#fffbeb;color:#f59e0b">
                     <svg width="18" height="18">
@@ -524,7 +500,6 @@
 
             {{-- KIRI: Timeline --}}
             <div>
-                {{-- Filter Bar --}}
                 <div class="filter-bar">
                     <button class="filter-btn active" onclick="filterLogs('semua', this)">Semua</button>
                     @foreach ($menuList as $menu)
@@ -623,17 +598,13 @@
                 </div>
             </div>
 
-        </div>{{-- /akt-grid --}}
-
-    </div>{{-- /akt-wrap --}}
+        </div>
+    </div>
 
     <script>
         function filterLogs(menu, btn) {
-            // Update tombol aktif
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-
-            // Filter item
             const items = document.querySelectorAll('.tl-item');
             let visible = 0;
             items.forEach(item => {
@@ -644,8 +615,6 @@
                     item.style.display = 'none';
                 }
             });
-
-            // Update count
             document.getElementById('logCount').textContent = visible + ' entri';
         }
     </script>

@@ -11,62 +11,94 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class AbsensiGuruController extends Controller
 {
-    // ─── Middleware ──────────────────────────────────────────────────────────
-
-    // middleware ditangani di routes/web.php
-
-    // ═════════════════════════════════════════════════════════════════════════
-    // ABSENSI HARIAN
-    // ═════════════════════════════════════════════════════════════════════════
-
-    /**
-     * Halaman input absensi guru (admin only untuk saat ini).
-     */
+    
     public function index(Request $request)
-    {
-        $tanggal = $request->tanggal ?? today()->toDateString();
-        $isGuru  = false; // belum ada fitur login guru
+{
+    $tanggal = $request->tanggal ?? today()->toDateString();
+    $user    = auth()->user();
+    $isGuru  = $user->hasRole('guru');
+
+    $allGurus = \App\Models\Guru::orderBy('nama')->get();
+
+    if ($isGuru) {
+        // Guru hanya lihat dirinya sendiri
+        $guruLogin = \App\Models\Guru::where('email', $user->email)->first();
 
         $gurus = \App\Models\Guru::with(['absensiHari' => function ($q) use ($tanggal) {
             $q->whereDate('tanggal', $tanggal);
-        }])->orderBy('nama')->get();
+        }])
+        ->where('id', $guruLogin?->id)
+        ->get();
 
-        $stats = AbsensiGuru::statsTanggal($tanggal);
+        $guru_id = $guruLogin?->id;
+    } else {
+        // Admin lihat semua
+        $guru_id = $request->guru_id;
 
-        return view('absensiguru', compact('gurus', 'tanggal', 'stats', 'isGuru'));
+        $gurus = \App\Models\Guru::with(['absensiHari' => function ($q) use ($tanggal) {
+            $q->whereDate('tanggal', $tanggal);
+        }])
+        ->when($guru_id, fn($q) => $q->where('id', $guru_id))
+        ->orderBy('nama')
+        ->get();
     }
+
+    $stats = AbsensiGuru::statsTanggal($tanggal);
+
+    return view('absensiguru', compact(
+        'gurus', 'allGurus', 'tanggal', 'guru_id', 'stats', 'isGuru'
+    ));
+}
 
     /**
      * Simpan / update absensi harian.
      */
     public function store(Request $request)
-    {
-        $request->validate([
-            'tanggal'               => 'required|date',
-            'absensi'               => 'required|array',
-            'absensi.*.guru_id'    => 'required|exists:guru,id',
-            'absensi.*.status'     => 'required|in:Hadir,Sakit,Izin,Alpha',
-            'absensi.*.keterangan' => 'nullable|string|max:200',
-        ]);
-
-        $tanggal = $request->tanggal;
-
-        DB::transaction(function () use ($request, $tanggal) {
-            foreach ($request->absensi as $row) {
-                AbsensiGuru::updateOrCreate(
-                    ['guru_id' => $row['guru_id'], 'tanggal' => $tanggal],
-                    [
-                        'status'     => $row['status'],
-                        'keterangan' => $row['keterangan'] ?? null,
-                        'diisi_oleh' => 'admin',
-                    ]
-                );
-            }
-        });
-
-        return redirect()->route('absensi.guru.index', ['tanggal' => $tanggal])
-            ->with('success', 'Absensi berhasil disimpan!');
+{
+    if (auth()->user()->hasAnyRole(['kepala_sekolah', 'wali_murid'])) {
+        abort(403, 'Anda tidak memiliki akses untuk menyimpan absensi.');
     }
+    $request->validate([
+        'tanggal'               => 'required|date',
+        'absensi'               => 'required|array',
+        'absensi.*.guru_id'    => 'required|exists:guru,id',
+        'absensi.*.status'     => 'required|in:Hadir,Sakit,Izin,Alpha',
+        'absensi.*.keterangan' => 'nullable|string|max:200',
+    ]);
+
+    $tanggal  = $request->tanggal;
+    $user     = auth()->user();
+    $isGuru   = $user->hasRole('guru');
+    $diisiOleh = $isGuru ? 'guru' : 'admin';
+
+    // Jika guru, ambil id guru login
+    $guruLoginId = null;
+    if ($isGuru) {
+        $guruLogin   = \App\Models\Guru::where('email', $user->email)->first();
+        $guruLoginId = $guruLogin?->id;
+    }
+
+    DB::transaction(function () use ($request, $tanggal, $isGuru, $guruLoginId, $diisiOleh) {
+        foreach ($request->absensi as $row) {
+            // Guru hanya boleh simpan absensi dirinya sendiri
+            if ($isGuru && $row['guru_id'] != $guruLoginId) {
+                continue;
+            }
+
+            AbsensiGuru::updateOrCreate(
+                ['guru_id' => $row['guru_id'], 'tanggal' => $tanggal],
+                [
+                    'status'     => $row['status'],
+                    'keterangan' => $row['keterangan'] ?? null,
+                    'diisi_oleh' => $diisiOleh,
+                ]
+            );
+        }
+    });
+
+    return redirect()->route('absensi.guru.index', ['tanggal' => $tanggal])
+        ->with('success', 'Absensi berhasil disimpan!');
+}
 
     // ═════════════════════════════════════════════════════════════════════════
     // REKAP ABSENSI
@@ -97,7 +129,7 @@ class AbsensiGuruController extends Controller
 
         $namaBulan = Carbon::create($tahun, $bulan, 1)->translatedFormat('F Y');
 
-        return view('absensiguru-rekap', compact(
+        return view('absensiguru_rekap', compact(
             'rekap', 'chartData', 'bulan', 'tahun',
             'namaBulan', 'daftarGuru', 'guruFilter', 'detailHarian'
         ));
@@ -132,7 +164,7 @@ class AbsensiGuruController extends Controller
         $rekap     = AbsensiGuru::rekapBulanan($bulan, $tahun);
         $namaBulan = Carbon::create($tahun, $bulan, 1)->translatedFormat('F Y');
 
-        $pdf = Pdf::loadView('absensiguru-pdf', compact('rekap', 'namaBulan', 'bulan', 'tahun'))
+        $pdf = Pdf::loadView('absensiguru_pdf', compact('rekap', 'namaBulan', 'bulan', 'tahun'))
             ->setPaper('a4', 'landscape');
 
         return $pdf->download('Rekap_Absensi_Guru_' . $namaBulan . '.pdf');

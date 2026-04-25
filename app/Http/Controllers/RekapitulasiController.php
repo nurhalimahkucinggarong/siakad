@@ -59,7 +59,7 @@ class RekapitulasiController extends Controller
                 ->where('semester', $semester)
                 ->where('tahun_ajaran', $tahun)
                 ->count();
-            $siswaCount = $k->siswas()->count();
+            $siswaCount = $k->siswa()->count();
 
             return [
                 'kelas'       => $k,
@@ -96,31 +96,6 @@ class RekapitulasiController extends Controller
         $persenLulusKkm = 0;
         $totalMapel     = $totalPembelajaran;
 
-        
-        $topMapel = collect();
-        try {
-            $topMapel = DB::table('raports')
-                ->join('pembelajarans', 'raports.pembelajaran_id', '=', 'pembelajarans.id')
-                ->join('mata_pelajarans', 'pembelajarans.mata_pelajaran_id', '=', 'mata_pelajarans.id')
-                ->where('pembelajarans.semester', $semester)
-                ->where('pembelajarans.tahun_ajaran', $tahun)
-                ->select(
-                    'mata_pelajarans.nama_mapel',
-                    DB::raw('ROUND(AVG(raports.nilai), 1) as rata_nilai')
-                )
-                ->groupBy('mata_pelajarans.id', 'mata_pelajarans.nama_mapel')
-                ->orderByDesc('rata_nilai')
-                ->limit(5)
-                ->get()
-                ->map(fn($row) => [
-                    'nama_mapel' => $row->nama_mapel,
-                    'rata_nilai' => (float) $row->rata_nilai,
-                ]);
-        } catch (\Exception $e) {
-            // Tabel/kolom belum tersedia — card Top Mapel tampil kosong
-            $topMapel = collect();
-        }
-
         return view('rekapitulasi', compact(
             'tahun', 'semester',
             // Siswa & Guru
@@ -137,9 +112,7 @@ class RekapitulasiController extends Controller
             'rataKehadiran', 'kehadiranSiswa', 'kehadiranGuru',
             'totalHadir', 'totalSakit', 'totalIzin', 'totalAlpha',
             // Nilai
-            'rataNilai', 'persenLulusKkm', 'lulusKkm', 'tidakLulusKkm', 'totalMapel',
-            // Top 5 Mapel (card baru)
-            'topMapel'
+            'rataNilai', 'persenLulusKkm', 'lulusKkm', 'tidakLulusKkm', 'totalMapel'
         ));
     }
 

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\JadwalKelas;
 
 class Kelas extends Model
 {
@@ -17,21 +18,14 @@ class Kelas extends Model
     ];
 
     // Relasi siswa lewat kolom di_kelas (string)
-    public function siswas()
-    {
-        return $this->hasMany(Siswa::class, 'di_kelas', 'nama_kelas');
-    }
+    public function siswa()
+{
+    return $this->hasMany(Siswa::class, 'kelas_id');
+}
 
-    // Relasi wali kelas
     public function waliKelas()
     {
         return $this->belongsTo(Guru::class, 'wali_kelas_id');
-    }
-
-    // Relasi jadwal
-    public function jadwal()
-    {
-        return $this->hasMany(Jadwal::class);
     }
 
     // Relasi nilai
@@ -41,13 +35,17 @@ class Kelas extends Model
     }
 
     // Relasi many-to-many ke mata pelajaran
-    public function mataPelajarans()
-    {
-        return $this->belongsToMany(
-            MataPelajaran::class,
-            'kelas_mata_pelajaran',
-            'kelas_id',
-            'mata_pelajaran_id'
-        );
-    }
+    public function mataPelajaran()
+{
+    return $this->belongsToMany(
+        \App\Models\MataPelajaran::class,
+        'kelas_mata_pelajaran',
+        'kelas_id',
+        'mata_pelajaran_id'
+    );
+}
+    public function jadwalKelas()
+{
+    return $this->hasMany(JadwalKelas::class, 'kelas_id');
+}
 }

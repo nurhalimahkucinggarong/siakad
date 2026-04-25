@@ -13,7 +13,6 @@
             padding: 24px 24px 96px;
         }
 
-        /* Back link */
         .back-link {
             display: inline-flex;
             align-items: center;
@@ -38,7 +37,6 @@
             stroke-width: 2.5;
         }
 
-        /* Alert */
         .alert-success {
             display: flex;
             align-items: center;
@@ -62,7 +60,6 @@
             flex-shrink: 0;
         }
 
-        /* Hero */
         .hero {
             background: linear-gradient(135deg, #1e1b4b, #312e81 40%, #1d4ed8 100%);
             border-radius: 18px;
@@ -158,7 +155,6 @@
             color: white;
         }
 
-        /* Layout */
         .layout {
             display: grid;
             grid-template-columns: 1fr 360px;
@@ -171,7 +167,6 @@
             }
         }
 
-        /* Card */
         .card {
             background: white;
             border: 1px solid #e5e7eb;
@@ -222,13 +217,6 @@
             color: #4338ca;
         }
 
-        .card-note {
-            font-size: .72rem;
-            color: #9ca3af;
-            font-style: italic;
-        }
-
-        /* Ringkasan */
         .nilai-summary {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -260,7 +248,7 @@
             margin-top: 4px;
         }
 
-        /* Tabel nilai */
+        /* ── Tabel Nilai ── */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -298,6 +286,19 @@
             background: #f9fafb;
         }
 
+        /* ── Row header kelompok ── */
+        .tr-kelompok td {
+            background: linear-gradient(90deg, #eef2ff, #f5f3ff);
+            font-size: .7rem;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #4338ca;
+            padding: 7px 12px;
+            border-bottom: 1px solid #e0e7ff;
+            border-top: 1px solid #e0e7ff;
+        }
+
         .mapel-n {
             font-weight: 700;
             color: #1e1b4b;
@@ -310,65 +311,7 @@
             margin-top: 2px;
         }
 
-        .score-cell {
-            text-align: center;
-            font-weight: 700;
-        }
-
-        .score-na {
-            color: #d1d5db;
-        }
-
-        .pred-sm {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: .7rem;
-            font-weight: 800;
-        }
-
-        .pA,
-        .pAm {
-            background: #ccfbf1;
-            color: #0f766e;
-        }
-
-        .pBp,
-        .pB,
-        .pBm {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-        .pC,
-        .pCp,
-        .pCm {
-            background: #fef9c3;
-            color: #854d0e;
-        }
-
-        .pD {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .pE,
-        .px {
-            background: #f3f4f6;
-            color: #9ca3af;
-        }
-
-        /* Deskripsi cell */
-        .deskripsi-cell {
-            font-size: .72rem;
-            color: #6b7280;
-            max-width: 200px;
-            line-height: 1.45;
-        }
-
-        /* Form */
+        /* ── Form ── */
         .form-group {
             padding: 18px 20px;
             display: flex;
@@ -414,7 +357,6 @@
             box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
         }
 
-        /* Ketidakhadiran grid */
         .absen-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -481,7 +423,6 @@
             color: #991b1b;
         }
 
-        /* Status */
         .status-naik {
             border-color: #34d399 !important;
             background: #f0fdf4 !important;
@@ -503,7 +444,6 @@
             font-weight: 700;
         }
 
-        /* Section divider dalam form */
         .form-section-title {
             font-size: .72rem;
             font-weight: 800;
@@ -518,7 +458,7 @@
             border-top: none;
         }
 
-        /* Sticky footer */
+        /* ── Sticky Footer ── */
         .sticky-footer {
             position: fixed;
             bottom: 0;
@@ -609,7 +549,15 @@
 
         @php $kelasObj = \App\Models\Kelas::find($kelasId); @endphp
 
-        <a href="{{ route('raport-wali-kelas.index') }}?kelas_id={{ $kelasId }}&semester={{ $semester }}&tahun_ajaran={{ $tahunAjaran }}"
+        <a href="{{ $isWaliMurid
+            ? route('raport-wali-kelas.index')
+            : route('raport-wali-kelas.index') .
+                '?kelas_id=' .
+                $kelasId .
+                '&semester=' .
+                $semester .
+                '&tahun_ajaran=' .
+                $tahunAjaran }}"
             class="back-link">
             <svg viewBox="0 0 24 24">
                 <polyline points="15 18 9 12 15 6" />
@@ -632,13 +580,19 @@
             <div class="hero-info">
                 <div class="hero-name">{{ $siswa->nama_lengkap }}</div>
                 <div class="hero-meta">
-                    <span><svg viewBox="0 0 24 24">
+                    <span>
+                        <svg viewBox="0 0 24 24">
                             <rect x="3" y="4" width="18" height="18" rx="2" />
                             <path d="M16 2v4M8 2v4M3 10h18" />
-                        </svg> NIS: {{ $siswa->nis ?? '—' }}</span>
-                    <span><svg viewBox="0 0 24 24">
+                        </svg>
+                        NIS: {{ $siswa->niss ?? '—' }}
+                    </span>
+                    <span>
+                        <svg viewBox="0 0 24 24">
                             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                        </svg> {{ $kelasObj?->nama_kelas ?? '—' }}</span>
+                        </svg>
+                        {{ $kelasObj?->nama_kelas ?? '—' }}
+                    </span>
                     <span>{{ $kelasObj?->prog_keahlian ?? ($kelasObj?->jurusan ?? '') }}</span>
                 </div>
             </div>
@@ -651,13 +605,12 @@
 
         <div class="layout">
 
-            {{-- Form besar yang mencakup tabel nilai + catatan --}}
             <form method="POST" action="{{ route('raport-wali-kelas.store', $siswa->id) }}" id="catatanForm">
                 @csrf
                 <input type="hidden" name="semester" value="{{ $semester }}">
                 <input type="hidden" name="tahun_ajaran" value="{{ $tahunAjaran }}">
 
-                {{-- ── KIRI: Input nilai per mapel ── --}}
+                {{-- ── KIRI ── --}}
                 <div>
                     {{-- Ringkasan --}}
                     <div class="card">
@@ -687,14 +640,16 @@
                         </div>
                     </div>
 
-                    {{-- Tabel nilai — bisa diedit langsung --}}
+                    {{-- Tabel nilai — digroup per kelompok --}}
                     <div class="card">
                         <div class="card-head">
                             <div class="card-title">
                                 <div class="card-title-dot"></div>
                                 Capaian Hasil Belajar Per Mapel
                             </div>
-                            <span class="card-badge" style="background:#fef9c3;color:#854d0e;">Input Nilai</span>
+                            <span class="card-badge" style="background:#fef9c3;color:#854d0e;">
+                                {{ $isWaliMurid ? 'Lihat Nilai' : 'Input Nilai' }}
+                            </span>
                         </div>
                         <div style="overflow-x:auto;">
                             <table>
@@ -703,116 +658,118 @@
                                         <th>No</th>
                                         <th>Mata Pelajaran / Guru</th>
                                         <th style="text-align:center;">KKM</th>
-                                        <th colspan="3" style="text-align:center;border-left:2px solid #e0e7ff;">
-                                            Pengetahuan</th>
-                                        <th colspan="3" style="text-align:center;border-left:2px solid #e0e7ff;">
-                                            Keterampilan</th>
-                                    </tr>
-                                    <tr style="background:#fafafa;">
-                                        <th></th>
-                                        <th></th>
-                                        <th></th>
-                                        <th style="border-left:2px solid #e0e7ff;text-align:center;">Angka</th>
-                                        <th style="text-align:center;">Pred.</th>
-                                        <th style="min-width:160px;">Deskripsi</th>
-                                        <th style="border-left:2px solid #e0e7ff;text-align:center;">Angka</th>
-                                        <th style="text-align:center;">Pred.</th>
-                                        <th style="min-width:160px;">Deskripsi</th>
+                                        <th style="text-align:center;border-left:2px solid #e0e7ff;">Nilai Akhir</th>
+                                        <th>Capaian Kompetensi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($pembelajaran as $i => $p)
-                                        @php
-                                            $n = $nilaiMap[$p->mata_pelajaran_id] ?? null;
-                                            $pid = $p->id;
-                                            $mpid = $p->mata_pelajaran_id;
-                                            $kkm = $n?->kkm ?? 70;
-                                            $np = $n?->nilai_pengetahuan ?? '';
-                                            $nk = $n?->nilai_keterampilan ?? '';
-                                            $pp = $n?->predikat_pengetahuan ?? '';
-                                            $pk = $n?->predikat_keterampilan ?? '';
-                                            $dp = $n?->deskripsi_pengetahuan ?? '';
-                                            $dk = $n?->deskripsi_keterampilan ?? '';
-                                        @endphp
-                                        <tr>
-                                            <td style="color:#9ca3af;font-weight:700;font-size:.75rem;">{{ $i + 1 }}
-                                            </td>
-                                            <td>
-                                                <div class="mapel-n">{{ $p->mataPelajaran->nama ?? '—' }}</div>
-                                                <div class="guru-n">{{ $p->guru->nama ?? '—' }}</div>
-                                                {{-- Hidden fields untuk identifikasi --}}
-                                                <input type="hidden" name="nilai[{{ $i }}][pembelajaran_id]"
-                                                    value="{{ $pid }}">
-                                                <input type="hidden" name="nilai[{{ $i }}][mata_pelajaran_id]"
-                                                    value="{{ $mpid }}">
-                                            </td>
-                                            {{-- KKM --}}
-                                            <td style="text-align:center;">
-                                                <input type="number" name="nilai[{{ $i }}][kkm]"
-                                                    value="{{ $kkm }}" min="0" max="100"
-                                                    style="width:52px;text-align:center;padding:4px 6px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.78rem;font-weight:700;color:#6b7280;background:#f9fafb;outline:none;">
-                                            </td>
-                                            {{-- Pengetahuan --}}
-                                            <td style="border-left:2px solid #f0f4ff;">
-                                                <input type="number" name="nilai[{{ $i }}][nilai_pengetahuan]"
-                                                    value="{{ $np }}" min="0" max="100"
-                                                    placeholder="—"
-                                                    style="width:56px;text-align:center;padding:4px 6px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.82rem;font-weight:800;color:#1e1b4b;background:#f9fafb;outline:none;">
-                                            </td>
-                                            <td style="text-align:center;">
-                                                <select name="nilai[{{ $i }}][predikat_pengetahuan]"
-                                                    style="padding:4px 6px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.76rem;font-weight:700;color:#1e1b4b;background:#f9fafb;outline:none;cursor:pointer;">
-                                                    <option value="">—</option>
-                                                    @foreach (['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'E'] as $pv)
-                                                        <option value="{{ $pv }}"
-                                                            {{ $pp === $pv ? 'selected' : '' }}>{{ $pv }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </td>
-                                            <td>
-                                                <input type="text"
-                                                    name="nilai[{{ $i }}][deskripsi_pengetahuan]"
-                                                    value="{{ $dp }}" placeholder="Deskripsi..."
-                                                    style="width:100%;padding:4px 8px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.74rem;color:#374151;background:#f9fafb;outline:none;">
-                                            </td>
-                                            {{-- Keterampilan --}}
-                                            <td style="border-left:2px solid #f0f4ff;">
-                                                <input type="number"
-                                                    name="nilai[{{ $i }}][nilai_keterampilan]"
-                                                    value="{{ $nk }}" min="0" max="100"
-                                                    placeholder="—"
-                                                    style="width:56px;text-align:center;padding:4px 6px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.82rem;font-weight:800;color:#1e1b4b;background:#f9fafb;outline:none;">
-                                            </td>
-                                            <td style="text-align:center;">
-                                                <select name="nilai[{{ $i }}][predikat_keterampilan]"
-                                                    style="padding:4px 6px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.76rem;font-weight:700;color:#1e1b4b;background:#f9fafb;outline:none;cursor:pointer;">
-                                                    <option value="">—</option>
-                                                    @foreach (['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'E'] as $pv)
-                                                        <option value="{{ $pv }}"
-                                                            {{ $pk === $pv ? 'selected' : '' }}>{{ $pv }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </td>
-                                            <td>
-                                                <input type="text"
-                                                    name="nilai[{{ $i }}][deskripsi_keterampilan]"
-                                                    value="{{ $dk }}" placeholder="Deskripsi..."
-                                                    style="width:100%;padding:4px 8px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.74rem;color:#374151;background:#f9fafb;outline:none;">
-                                            </td>
+                                    @php
+                                        $grouped = [];
+                                        foreach ($pembelajaran as $p) {
+                                            $kelompok = $p->mataPelajaran->kelompok ?? 'Lainnya';
+                                            $grouped[$kelompok][] = $p;
+                                        }
+                                        $globalIndex = 0;
+                                    @endphp
+
+                                    @foreach ($grouped as $kelompokNama => $mapelList)
+                                        <tr class="tr-kelompok">
+                                            <td colspan="5">{{ $kelompokNama }}</td>
                                         </tr>
+
+                                        @foreach ($mapelList as $p)
+                                            @php
+                                                $n = $nilaiMap[$p->mata_pelajaran_id] ?? null;
+                                                $pid = $p->id;
+                                                $mpid = $p->mata_pelajaran_id;
+                                                $kkm = $n?->kkm ?? 70;
+                                                $np = $n?->nilai_pengetahuan ?? '';
+                                                $nk = $n?->nilai_keterampilan ?? '';
+                                                $pp = $n?->predikat_pengetahuan ?? '';
+                                                $pk = $n?->predikat_keterampilan ?? '';
+                                                $dp = $n?->deskripsi_pengetahuan ?? '';
+                                                $dk = $n?->deskripsi_keterampilan ?? '';
+                                                $i = $globalIndex++;
+                                            @endphp
+                                            <tr>
+                                                <td style="color:#9ca3af;font-weight:700;font-size:.75rem;">
+                                                    {{ $i + 1 }}</td>
+                                                <td>
+                                                    <div class="mapel-n">{{ $p->mataPelajaran->nama_mapel ?? '—' }}</div>
+                                                    <div class="guru-n">{{ $p->guru->nama ?? '—' }}</div>
+                                                    @if (!$isWaliMurid)
+                                                        <input type="hidden"
+                                                            name="nilai[{{ $i }}][pembelajaran_id]"
+                                                            value="{{ $pid }}">
+                                                        <input type="hidden"
+                                                            name="nilai[{{ $i }}][mata_pelajaran_id]"
+                                                            value="{{ $mpid }}">
+                                                    @endif
+                                                </td>
+
+                                                {{-- KKM --}}
+                                                <td style="text-align:center;">
+                                                    @if ($isWaliMurid)
+                                                        <span
+                                                            style="font-weight:700;color:#6b7280;">{{ $kkm }}</span>
+                                                    @else
+                                                        <input type="number" name="nilai[{{ $i }}][kkm]"
+                                                            value="{{ $kkm }}" min="0" max="100"
+                                                            style="width:52px;text-align:center;padding:4px 6px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.78rem;font-weight:700;color:#6b7280;background:#f9fafb;outline:none;">
+                                                    @endif
+                                                </td>
+
+                                                {{-- Nilai Akhir --}}
+                                                <td style="text-align:center;border-left:2px solid #f0f4ff;">
+                                                    @if ($isWaliMurid)
+                                                        <span
+                                                            style="font-weight:800;color:#1e1b4b;">{{ $np ?: '—' }}</span>
+                                                    @else
+                                                        <input type="number"
+                                                            name="nilai[{{ $i }}][nilai_pengetahuan]"
+                                                            value="{{ $np }}" min="0" max="100"
+                                                            placeholder="—"
+                                                            style="width:60px;text-align:center;padding:4px 6px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.82rem;font-weight:800;color:#1e1b4b;background:#f9fafb;outline:none;">
+                                                        <input type="hidden"
+                                                            name="nilai[{{ $i }}][nilai_keterampilan]"
+                                                            value="{{ $nk }}">
+                                                        <input type="hidden"
+                                                            name="nilai[{{ $i }}][predikat_pengetahuan]"
+                                                            value="{{ $pp }}">
+                                                        <input type="hidden"
+                                                            name="nilai[{{ $i }}][predikat_keterampilan]"
+                                                            value="{{ $pk }}">
+                                                    @endif
+                                                </td>
+
+                                                {{-- Capaian Kompetensi --}}
+                                                <td>
+                                                    @if ($isWaliMurid)
+                                                        <span
+                                                            style="font-size:.74rem;color:#374151;">{{ $dp ?: '—' }}</span>
+                                                    @else
+                                                        <input type="text"
+                                                            name="nilai[{{ $i }}][deskripsi_pengetahuan]"
+                                                            value="{{ $dp }}" placeholder="Capaian kompetensi..."
+                                                            style="width:100%;padding:4px 8px;border:1.5px solid #e0e7ff;border-radius:7px;font-size:.74rem;color:#374151;background:#f9fafb;outline:none;">
+                                                        <input type="hidden"
+                                                            name="nilai[{{ $i }}][deskripsi_keterampilan]"
+                                                            value="{{ $dk }}">
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
                                     @endforeach
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
+                {{-- ── END KIRI ── --}}
 
                 {{-- ── KANAN: Form catatan wali kelas ── --}}
-                <div>
+                @if (!$isWaliMurid)
                     <div>
-
                         <div class="card">
                             <div class="card-head">
                                 <div class="card-title">
@@ -821,7 +778,6 @@
                                 </div>
                             </div>
 
-                            {{-- 1. Ekstrakulikuler --}}
                             <p class="form-section-title">1. Pengembangan Diri &amp; Kepribadian</p>
                             <div class="form-group" style="padding-top:12px;">
                                 <div>
@@ -838,7 +794,6 @@
                                 </div>
                             </div>
 
-                            {{-- 2. Ketidakhadiran --}}
                             <p class="form-section-title" style="margin-top:4px;">2. Ketidakhadiran</p>
                             <div class="form-group" style="padding-top:12px;">
                                 <div class="absen-grid">
@@ -860,26 +815,61 @@
                                 </div>
                             </div>
 
-                            {{-- 3. Catatan untuk orang tua --}}
                             <p class="form-section-title" style="margin-top:4px;">3. Catatan untuk Orang Tua / Wali</p>
                             <div class="form-group" style="padding-top:12px;">
                                 <div>
                                     <label class="fg-label">Catatan</label>
                                     <textarea class="fg-textarea" name="catatan_ortu" rows="5"
-                                        placeholder="Peserta didik sudah mampu mengamalkan ajaran agama dengan baik, menerapkan sikap sopan santun...">{{ old('catatan_ortu', $catatan->catatan_ortu ?? '') }}</textarea>
+                                        placeholder="Peserta didik sudah mampu mengamalkan ajaran agama dengan baik...">{{ old('catatan_ortu', $catatan->catatan_ortu ?? '') }}</textarea>
                                 </div>
                             </div>
 
-                            {{-- Catatan tambahan internal wali kelas --}}
                             <p class="form-section-title" style="margin-top:4px;">4. Catatan Internal Wali Kelas</p>
                             <div class="form-group" style="padding-top:12px;">
                                 <div>
                                     <label class="fg-label">Catatan Akademik</label>
                                     <textarea class="fg-textarea" name="catatan_akademik" placeholder="Catatan perkembangan akademik siswa...">{{ old('catatan_akademik', $catatan->catatan_akademik ?? '') }}</textarea>
                                 </div>
+                                {{-- ── Tabel Sikap Dinamis ── --}}
                                 <div>
-                                    <label class="fg-label">Catatan Perilaku &amp; Sikap</label>
-                                    <textarea class="fg-textarea" name="catatan_perilaku" placeholder="Aktif, disiplin...">{{ old('catatan_perilaku', $catatan->catatan_perilaku ?? '') }}</textarea>
+                                    <label class="fg-label">Tabel Sikap (A. Sikap di Rapor)</label>
+                                    <input type="hidden" name="catatan_perilaku" id="sikapJsonInput">
+
+                                    <div
+                                        style="border:1.5px solid #e0e7ff;border-radius:10px;overflow:hidden;margin-top:2px;">
+                                        <table style="width:100%;border-collapse:collapse;" id="sikapTable">
+                                            <thead>
+                                                <tr style="background:#eef2ff;">
+                                                    <th
+                                                        style="padding:7px 10px;font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#4338ca;text-align:left;width:38%;border-bottom:1.5px solid #e0e7ff;">
+                                                        Dimensi</th>
+                                                    <th
+                                                        style="padding:7px 10px;font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#4338ca;text-align:left;border-bottom:1.5px solid #e0e7ff;">
+                                                        Penjelasan</th>
+                                                    <th
+                                                        style="padding:7px 8px;width:32px;border-bottom:1.5px solid #e0e7ff;">
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="sikapTbody">
+                                                {{-- rows diisi JS --}}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <button type="button" onclick="sikapTambahBaris()"
+                                        style="margin-top:8px;display:inline-flex;align-items:center;gap:5px;
+                                               padding:6px 14px;border-radius:8px;border:1.5px dashed #6366f1;
+                                               background:#f5f3ff;color:#4338ca;font-size:.75rem;font-weight:700;
+                                               cursor:pointer;font-family:inherit;transition:background .15s;"
+                                        onmouseover="this.style.background='#ede9fe'"
+                                        onmouseout="this.style.background='#f5f3ff'">
+                                        <svg style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5;"
+                                            viewBox="0 0 24 24">
+                                            <path d="M12 4v16m8-8H4" />
+                                        </svg>
+                                        Tambah Baris Sikap
+                                    </button>
                                 </div>
                                 <div>
                                     <label class="fg-label">Status Kenaikan Kelas <span
@@ -902,32 +892,44 @@
                                 </div>
                             </div>
                         </div>
-                    </div>{{-- /kanan --}}
+                    </div>
+                @endif
 
-                </div>{{-- /layout --}}
-            </form>{{-- /form besar --}}
+            </form>
+        </div>
 
-            {{-- Sticky footer --}}
-            <div class="sticky-footer">
-                <div class="sf-info">Wali kelas · <strong>{{ $siswa->nama_lengkap }}</strong> · Sem.
-                    {{ ucfirst($semester) }} {{ $tahunAjaran }}</div>
-                <div class="sf-actions">
-                    <a href="{{ route('raport-wali-kelas.index') }}?kelas_id={{ $kelasId }}&semester={{ $semester }}&tahun_ajaran={{ $tahunAjaran }}"
-                        class="btn btn-ghost">
-                        <svg viewBox="0 0 24 24">
-                            <polyline points="15 18 9 12 15 6" />
-                        </svg>
-                        Kembali
-                    </a>
-                    <a href="{{ route('raport-wali-kelas.cetak', $siswa->id) }}?semester={{ $semester }}&tahun_ajaran={{ $tahunAjaran }}"
-                        target="_blank" class="btn btn-cetak">
-                        <svg viewBox="0 0 24 24">
-                            <polyline points="6 9 6 2 18 2 18 9" />
-                            <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
-                            <rect x="6" y="14" width="12" height="8" />
-                        </svg>
-                        Cetak Rapor
-                    </a>
+        {{-- Sticky footer --}}
+        <div class="sticky-footer">
+            <div class="sf-info">
+                {{ $isWaliMurid ? 'Wali Murid' : 'Wali kelas' }} ·
+                <strong>{{ $siswa->nama_lengkap }}</strong> · Sem. {{ ucfirst($semester) }} {{ $tahunAjaran }}
+            </div>
+            <div class="sf-actions">
+                <a href="{{ $isWaliMurid
+                    ? route('raport-wali-kelas.index')
+                    : route('raport-wali-kelas.index') .
+                        '?kelas_id=' .
+                        $kelasId .
+                        '&semester=' .
+                        $semester .
+                        '&tahun_ajaran=' .
+                        $tahunAjaran }}"
+                    class="btn btn-ghost">
+                    <svg viewBox="0 0 24 24">
+                        <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                    Kembali
+                </a>
+                <a href="{{ route('raport-wali-kelas.cetak', $siswa->id) }}?semester={{ $semester }}&tahun_ajaran={{ $tahunAjaran }}"
+                    target="_blank" class="btn btn-cetak">
+                    <svg viewBox="0 0 24 24">
+                        <polyline points="6 9 6 2 18 2 18 9" />
+                        <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
+                        <rect x="6" y="14" width="12" height="8" />
+                    </svg>
+                    Cetak Rapor
+                </a>
+                @if (!$isWaliMurid)
                     <button type="submit" form="catatanForm" class="btn btn-save">
                         <svg viewBox="0 0 24 24">
                             <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
@@ -936,9 +938,8 @@
                         </svg>
                         Simpan Catatan
                     </button>
-                </div>
+                @endif
             </div>
-
         </div>
 
         <script>
@@ -948,6 +949,139 @@
                 if (sel.value === 'tinggal') sel.classList.add('status-tinggal');
                 if (sel.value === 'pending') sel.classList.add('status-pending');
             }
-            styleStatus(document.getElementById('statusSel'));
+            @if (!$isWaliMurid)
+                styleStatus(document.getElementById('statusSel'));
+            @endif
+
+            // ══ SIKAP TABLE ══
+            const sikapDefault = [{
+                    dimensi: 'Beriman, bertakwa kepada Tuhan Yang Maha Esa, dan Berakhlak Mulia',
+                    penjelasan: ''
+                },
+                {
+                    dimensi: 'Bernalar Kritis',
+                    penjelasan: ''
+                },
+                {
+                    dimensi: 'Mandiri',
+                    penjelasan: ''
+                },
+                {
+                    dimensi: 'Berkebinekaan Global',
+                    penjelasan: ''
+                },
+                {
+                    dimensi: 'Perkembangan Dimensi Kreatif',
+                    penjelasan: ''
+                },
+                {
+                    dimensi: 'Bergotong royong',
+                    penjelasan: ''
+                },
+            ];
+
+            let sikapData = sikapDefault;
+
+            @if (!$isWaliMurid)
+                try {
+                    const raw = @json(old('catatan_perilaku', $catatan->catatan_perilaku ?? ''));
+                    if (raw && raw.trim().startsWith('[')) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) sikapData = parsed;
+                    }
+                } catch (e) {}
+            @endif
+
+            function escHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+            }
+
+            function sikapSyncInput() {
+                document.getElementById('sikapJsonInput').value = JSON.stringify(sikapData);
+            }
+
+            function sikapUpdate(idx, field, val) {
+                sikapData[idx][field] = val;
+                sikapSyncInput();
+            }
+
+            function sikapHapusBaris(idx) {
+                if (sikapData.length <= 1) {
+                    alert('Minimal harus ada 1 baris.');
+                    return;
+                }
+                sikapData.splice(idx, 1);
+                sikapRenderAll();
+            }
+
+            function sikapTambahBaris() {
+                sikapData.push({
+                    dimensi: '',
+                    penjelasan: ''
+                });
+                sikapRenderAll();
+                const rows = document.querySelectorAll('#sikapTbody tr');
+                const lastInput = rows[rows.length - 1]?.querySelector('input');
+                lastInput?.focus();
+            }
+
+            function sikapRenderRow(row, idx) {
+                const tbody = document.getElementById('sikapTbody');
+                const tr = document.createElement('tr');
+                tr.style.borderTop = idx === 0 ? 'none' : '1px solid #f3f4f6';
+                tr.dataset.idx = idx;
+                tr.innerHTML = `
+                    <td style="padding:6px 8px;vertical-align:top;">
+                        <input type="text"
+                            value="${escHtml(row.dimensi)}"
+                            placeholder="Dimensi sikap..."
+                            oninput="sikapUpdate(${idx},'dimensi',this.value)"
+                            style="width:100%;padding:5px 8px;border:1.5px solid #e0e7ff;border-radius:7px;
+                                   font-size:.78rem;font-family:inherit;color:#1e1b4b;background:#f9fafb;outline:none;">
+                    </td>
+                    <td style="padding:6px 8px;vertical-align:top;">
+                        <textarea
+                            placeholder="Penjelasan capaian..."
+                            oninput="sikapUpdate(${idx},'penjelasan',this.value)"
+                            rows="2"
+                            style="width:100%;padding:5px 8px;border:1.5px solid #e0e7ff;border-radius:7px;
+                                   font-size:.78rem;font-family:inherit;color:#374151;background:#f9fafb;
+                                   outline:none;resize:vertical;line-height:1.5;">${escHtml(row.penjelasan)}</textarea>
+                    </td>
+                    <td style="padding:6px 8px;vertical-align:top;text-align:center;">
+                        <button type="button" onclick="sikapHapusBaris(${idx})"
+                            style="width:26px;height:26px;border:none;background:#fee2e2;color:#ef4444;
+                                   border-radius:7px;cursor:pointer;display:flex;align-items:center;
+                                   justify-content:center;transition:background .15s;"
+                            onmouseover="this.style.background='#fecaca'"
+                            onmouseout="this.style.background='#fee2e2'"
+                            title="Hapus baris ini">
+                            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <polyline points="3 6 5 6 21 6"/>
+                                <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                                <path d="M10 11v6M14 11v6"/>
+                            </svg>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            function sikapRenderAll() {
+                const tbody = document.getElementById('sikapTbody');
+                tbody.innerHTML = '';
+                sikapData.forEach((row, idx) => sikapRenderRow(row, idx));
+                sikapSyncInput();
+            }
+
+            @if (!$isWaliMurid)
+                sikapRenderAll();
+            @endif
         </script>
-    @endsection
+    </div>
+@endsection

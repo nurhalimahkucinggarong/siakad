@@ -18,7 +18,7 @@ return new class extends Migration
         // Buat foreign key baru ke mata_pelajarans
         $table->foreign('mapel_id')
               ->references('id')
-              ->on('mata_pelajarans')
+              ->on('mata_pelajaran')
               ->onDelete('cascade');
     });
 }

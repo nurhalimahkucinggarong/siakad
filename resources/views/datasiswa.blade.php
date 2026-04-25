@@ -83,6 +83,71 @@
             overflow: hidden;
         }
 
+        /* ── Tab Toggle ── */
+        .tab-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s;
+            border: 1.5px solid transparent;
+        }
+
+        .tab-btn.active-aktif {
+            background: linear-gradient(135deg, #eef2ff, #dbeafe);
+            color: #4338ca;
+            border-color: #c7d2fe;
+        }
+
+        .tab-btn.active-alumni {
+            background: linear-gradient(135deg, #fdf4ff, #ede9fe);
+            color: #7c3aed;
+            border-color: #ddd6fe;
+        }
+
+        .tab-btn.inactive {
+            background: #f9fafb;
+            color: #9ca3af;
+            border-color: #f3f4f6;
+        }
+
+        .tab-btn.inactive:hover {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .tab-badge {
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 800;
+        }
+
+        .tab-badge-aktif {
+            background: #c7d2fe;
+            color: #4338ca;
+        }
+
+        .tab-badge-alumni {
+            background: #ddd6fe;
+            color: #7c3aed;
+        }
+
+        .tab-badge-inactive {
+            background: #e5e7eb;
+            color: #9ca3af;
+        }
+
         /* ── Table ── */
         .siswa-table {
             width: 100%;
@@ -195,84 +260,155 @@
             </div>
         @endif
 
-        {{-- Daftar Kelas --}}
-        <div class="mb-8">
-            <h4
-                style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#9ca3af;margin-bottom:14px;">
-                Siswa Per Kelas</h4>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                @foreach ($kelas as $k)
-                    <a href="{{ route('siswa.kelas.show', $k->id) }}" class="card-kelas">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                            <span
-                                style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#6366f1;">Kelas</span>
-                            <span
-                                style="background:#eef2ff;color:#6366f1;font-size:0.68rem;font-weight:700;padding:3px 8px;border-radius:20px;">
-                                {{ $k->siswas->count() }} siswa
-                            </span>
-                        </div>
-                        <p style="font-weight:800;color:#1e1b4b;font-size:1.15rem;margin:0;">{{ $k->nama_kelas }}</p>
-                        @if ($k->tingkat)
-                            <p style="font-size:0.72rem;color:#9ca3af;margin-top:4px;">{{ $k->tingkat }} —
-                                {{ $k->jurusan }}</p>
-                        @endif
-                    </a>
-                @endforeach
-                @if ($kelas->isEmpty())
-                    <div class="col-span-4" style="text-align:center;padding:40px;color:#9ca3af;">
-                        <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                            style="margin:0 auto 10px;display:block;opacity:.3;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                        <p style="font-size:0.875rem;">Belum ada kelas tersedia.</p>
-                    </div>
-                @endif
+        @hasanyrole('wali_murid')
+            <div
+                style="display:flex;align-items:center;gap:10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:14px;padding:12px 18px;color:#991b1b;font-size:0.82rem;font-weight:600;margin-bottom:20px;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"
+                    style="flex-shrink:0;">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Anda sedang masuk sebagai wali murid dari <strong>{{ Auth::user()->siswa->nama_lengkap }}</strong>.
             </div>
-        </div>
+        @endhasanyrole
 
-        {{-- Tabel Semua Siswa --}}
+        {{-- Daftar Kelas (hanya tampil di tab aktif) --}}
+        @if ($tab === 'aktif')
+            <div class="mb-8">
+                <h4
+                    style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#9ca3af;margin-bottom:14px;">
+                    Siswa Per Kelas
+                </h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    @foreach ($kelas as $k)
+                        <div style="position:relative;">
+                            @hasanyrole('admin|guru|wali_kelas')
+                                <a href="{{ route('siswa.kelas.show', $k->id) }}" class="card-kelas">
+                                    <div
+                                        style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                        <span
+                                            style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#6366f1;">Kelas</span>
+                                        <span
+                                            style="background:#eef2ff;color:#6366f1;font-size:0.68rem;font-weight:700;padding:3px 8px;border-radius:20px;">
+                                            {{ $k->siswa->count() }} siswa
+                                        </span>
+                                    </div>
+                                    <p style="font-weight:800;color:#1e1b4b;font-size:1.15rem;margin:0;">{{ $k->nama_kelas }}
+                                    </p>
+                                    @if ($k->tingkat)
+                                        <p style="font-size:0.72rem;color:#9ca3af;margin-top:4px;">{{ $k->tingkat }} —
+                                            {{ $k->jurusan }}</p>
+                                    @endif
+                                </a>
+                            @endhasanyrole
+                            @hasanyrole('admin')
+                                <form action="{{ route('kelas.destroy', $k->id) }}" method="POST"
+                                    onsubmit="return confirm('Hapus kelas {{ $k->nama_kelas }}?')"
+                                    style="position:absolute;top:8px;right:8px;">
+                                    @csrf @method('DELETE')
+                                    <button type="submit"
+                                        style="background:#fef2f2;border:1px solid #fca5a5;color:#ef4444;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;"
+                                        title="Hapus kelas">
+                                        <svg width="12" height="12" fill="none" stroke="currentColor"
+                                            viewBox="0 0 24 24" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </form>
+                            @endhasanyrole
+                        </div>
+                    @endforeach
+                    @if ($kelas->isEmpty())
+                        <div class="col-span-4" style="text-align:center;padding:40px;color:#9ca3af;">
+                            <p style="font-size:0.875rem;">Belum ada kelas tersedia.</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        @endif
+
+        {{-- Tabel Siswa --}}
         <div class="main-card">
 
             {{-- Toolbar --}}
             <div
                 style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid #f3f4f6;">
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <div style="width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#3b82f6);">
-                    </div>
-                    <h5 style="font-weight:700;color:#1e1b4b;font-size:0.9rem;margin:0;">Semua Siswa</h5>
+
+                {{-- Tab Toggle --}}
+                <div class="tab-wrap">
+                    <a href="?tab=aktif" class="tab-btn {{ $tab === 'aktif' ? 'active-aktif' : 'inactive' }}">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        Siswa Aktif
+                        <span class="tab-badge {{ $tab === 'aktif' ? 'tab-badge-aktif' : 'tab-badge-inactive' }}">
+                            {{ $totalAktif }}
+                        </span>
+                    </a>
+                    <a href="?tab=alumni" class="tab-btn {{ $tab === 'alumni' ? 'active-alumni' : 'inactive' }}">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                        </svg>
+                        Alumni
+                        <span class="tab-badge {{ $tab === 'alumni' ? 'tab-badge-alumni' : 'tab-badge-inactive' }}">
+                            {{ $totalAlumni }}
+                        </span>
+                    </a>
                 </div>
 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
 
-                    {{-- Tambah Siswa --}}
-                    <a href="{{ route('siswa.create') }}"
-                        class="btn-tambah inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Tambah Siswa
-                    </a>
+                    @if ($tab === 'aktif')
+                        {{-- Tambah Kelas --}}
+                        @hasanyrole('admin')
+                            <button onclick="document.getElementById('modalTambahKelas').classList.add('open')"
+                                style="background:linear-gradient(135deg,#8b5cf6,#6366f1);transition:all .2s;"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                </svg>
+                                Tambah Kelas
+                            </button>
+                        @endhasanyrole
 
-                    {{-- Export Excel --}}
-                    <a href="{{ route('siswa.export') }}"
-                        class="btn-export inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                        Export Excel
-                    </a>
+                        {{-- Tambah Siswa --}}
+                        @hasanyrole('admin|wali_kelas')
+                            <a href="{{ route('tambahdatasiswa') }}"
+                                class="btn-tambah inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4v16m8-8H4" />
+                                </svg>
+                                Tambah Siswa
+                            </a>
+                        @endhasanyrole
 
-                    {{-- Import Excel --}}
-                    <button onclick="document.getElementById('modalImport').classList.add('open')"
-                        class="btn-import inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                        </svg>
-                        Import Excel
-                    </button>
+                        {{-- Export & Import --}}
+                        @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                            <a href="{{ route('siswa.export') }}"
+                                class="btn-export inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                                Export Excel
+                            </a>
+                            <button onclick="document.getElementById('modalImport').classList.add('open')"
+                                class="btn-import inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                </svg>
+                                Import Excel
+                            </button>
+                        @endhasanyrole
+                    @endif
 
                     {{-- Search --}}
                     <div class="relative">
@@ -283,7 +419,8 @@
                                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                         </span>
-                        <input type="search" id="searchSiswa" oninput="cariSiswa()" placeholder="Cari siswa..."
+                        <input type="search" id="searchSiswa" oninput="cariSiswa()"
+                            placeholder="{{ $tab === 'alumni' ? 'Cari alumni...' : 'Cari siswa...' }}"
                             class="pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 bg-gray-50 w-48">
                     </div>
                 </div>
@@ -301,11 +438,15 @@
                             <th>Nama Panggilan</th>
                             <th>Jenis Kelamin</th>
                             <th>Agama</th>
+                            @if ($tab === 'alumni')
+                                <th>Tahun Lulus</th>
+                                <th>Keterangan</th>
+                            @endif
                             <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="tableSiswa">
-                        @forelse($siswa as $s)
+                        @forelse($siswaList as $s)
                             <tr>
                                 <td style="color:#d1d5db;font-weight:700;">{{ $loop->iteration }}</td>
                                 <td style="font-family:monospace;font-size:0.78rem;color:#6b7280;">{{ $s->niss }}
@@ -317,13 +458,25 @@
                                 <td>
                                     <span
                                         style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;
-                                    {{ $s->jenis_kelamin == 'laki-laki' ? 'background:#eef2ff;color:#6366f1;' : 'background:#fdf2f8;color:#db2777;' }}">
+                                        {{ $s->jenis_kelamin == 'laki-laki' ? 'background:#eef2ff;color:#6366f1;' : 'background:#fdf2f8;color:#db2777;' }}">
                                         {{ ucfirst($s->jenis_kelamin) }}
                                     </span>
                                 </td>
                                 <td style="color:#6b7280;">{{ $s->agama }}</td>
+
+                                @if ($tab === 'alumni')
+                                    <td>
+                                        <span
+                                            style="background:#f3f4f6;color:#374151;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">
+                                            {{ $s->tahun_lulus ?? '—' }}
+                                        </span>
+                                    </td>
+                                    <td style="color:#6b7280;font-size:0.78rem;">{{ $s->keterangan_lulus ?? '—' }}</td>
+                                @endif
+
                                 <td>
-                                    <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                                        {{-- Detail --}}
                                         <a href="{{ route('siswa.show', $s->id) }}"
                                             style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:700;color:#6366f1;text-decoration:none;"
                                             onmouseover="this.style.textDecoration='underline'"
@@ -337,33 +490,75 @@
                                             </svg>
                                             Detail
                                         </a>
-                                        <form action="{{ route('siswa.destroy', $s->id) }}" method="POST"
-                                            onsubmit="return confirm('Hapus data siswa {{ $s->nama_lengkap }}?')">
-                                            @csrf @method('DELETE')
-                                            <button type="submit"
-                                                style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:700;color:#ef4444;background:none;border:none;cursor:pointer;padding:0;"
-                                                onmouseover="this.style.textDecoration='underline'"
-                                                onmouseout="this.style.textDecoration='none'">
-                                                <svg width="13" height="13" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24" stroke-width="2">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                </svg>
-                                                Hapus
-                                            </button>
-                                        </form>
+
+                                        @hasanyrole('admin|wali_kelas')
+                                            @if ($tab === 'aktif')
+                                                {{-- Tombol Luluskan --}}
+                                                <button
+                                                    onclick="bukaModalLuluskan({{ $s->id }}, '{{ addslashes($s->nama_lengkap) }}')"
+                                                    style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:700;color:#7c3aed;background:none;border:none;cursor:pointer;padding:0;"
+                                                    onmouseover="this.style.textDecoration='underline'"
+                                                    onmouseout="this.style.textDecoration='none'">
+                                                    <svg width="13" height="13" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24" stroke-width="2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M12 14l9-5-9-5-9 5 9 5z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                                                    </svg>
+                                                    Luluskan
+                                                </button>
+                                            @else
+                                                {{-- Tombol Aktifkan Kembali --}}
+                                                <form action="{{ route('siswa.aktifkan', $s->id) }}" method="POST"
+                                                    onsubmit="return confirm('Aktifkan kembali {{ $s->nama_lengkap }} sebagai siswa aktif?')">
+                                                    @csrf
+                                                    <button type="submit"
+                                                        style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:700;color:#059669;background:none;border:none;cursor:pointer;padding:0;"
+                                                        onmouseover="this.style.textDecoration='underline'"
+                                                        onmouseout="this.style.textDecoration='none'">
+                                                        <svg width="13" height="13" fill="none"
+                                                            stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                                        </svg>
+                                                        Aktifkan
+                                                    </button>
+                                                </form>
+                                            @endif
+
+                                            {{-- Hapus --}}
+                                            <form action="{{ route('siswa.destroy', $s->id) }}" method="POST"
+                                                onsubmit="return confirm('Hapus data siswa {{ $s->nama_lengkap }}?')">
+                                                @csrf @method('DELETE')
+                                                <button type="submit"
+                                                    style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:700;color:#ef4444;background:none;border:none;cursor:pointer;padding:0;"
+                                                    onmouseover="this.style.textDecoration='underline'"
+                                                    onmouseout="this.style.textDecoration='none'">
+                                                    <svg width="13" height="13" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24" stroke-width="2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @endhasanyrole
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" style="text-align:center;padding:56px;color:#9ca3af;">
+                                <td colspan="{{ $tab === 'alumni' ? 10 : 8 }}"
+                                    style="text-align:center;padding:56px;color:#9ca3af;">
                                     <svg width="44" height="44" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24" style="margin:0 auto 12px;display:block;opacity:.3;">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                             d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
-                                    <p style="font-size:0.875rem;font-weight:600;">Belum ada data siswa.</p>
+                                    <p style="font-size:0.875rem;font-weight:600;">
+                                        {{ $tab === 'alumni' ? 'Belum ada data alumni.' : 'Belum ada data siswa aktif.' }}
+                                    </p>
                                 </td>
                             </tr>
                         @endforelse
@@ -374,16 +569,92 @@
             {{-- Footer --}}
             <div
                 style="padding:12px 22px;border-top:1px solid #f3f4f6;background:#f9fafb;font-size:0.72rem;color:#9ca3af;">
-                Total <strong style="color:#6366f1;">{{ $siswa->count() }}</strong> siswa terdaftar
+                @if ($tab === 'alumni')
+                    Total <strong style="color:#7c3aed;">{{ $totalAlumni }}</strong> alumni terdaftar
+                @else
+                    Total <strong style="color:#6366f1;">{{ $totalAktif }}</strong> siswa aktif terdaftar
+                @endif
             </div>
         </div>
 
     </div>
 
+    {{-- ══════════════ MODAL LULUSKAN ══════════════ --}}
+    <div id="modalLuluskan" class="modal-overlay" onclick="if(event.target===this)tutupModalLuluskan()">
+        <div class="modal-box">
+            <div
+                style="padding:22px 26px 18px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                    <h2 style="font-size:1.05rem;font-weight:800;color:#1e1b4b;margin:0;">Luluskan Siswa</h2>
+                    <p id="modalLuluskanNama" style="font-size:0.78rem;color:#6366f1;margin-top:4px;font-weight:700;"></p>
+                </div>
+                <button onclick="tutupModalLuluskan()"
+                    style="width:34px;height:34px;border-radius:10px;border:1px solid #f3f4f6;background:#f9fafb;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#9ca3af;"
+                    onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'"
+                    onmouseout="this.style.background='#f9fafb';this.style.color='#9ca3af'">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div style="padding:22px 26px;">
+                <form id="formLuluskan" action="" method="POST">
+                    @csrf
+
+                    <div style="margin-bottom:14px;">
+                        <label style="display:block;font-size:0.75rem;font-weight:700;color:#374151;margin-bottom:6px;">
+                            Tahun Lulus <span style="color:#ef4444;">*</span>
+                        </label>
+                        <input type="number" name="tahun_lulus" required value="{{ date('Y') }}" min="2000"
+                            max="2099"
+                            style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.85rem;font-family:inherit;outline:none;box-sizing:border-box;"
+                            onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e5e7eb'">
+                    </div>
+
+                    <div style="margin-bottom:20px;">
+                        <label style="display:block;font-size:0.75rem;font-weight:700;color:#374151;margin-bottom:6px;">
+                            Keterangan
+                        </label>
+                        <select name="keterangan_lulus"
+                            style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.85rem;font-family:inherit;outline:none;background:white;box-sizing:border-box;"
+                            onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e5e7eb'">
+                            <option value="Lulus">Lulus</option>
+                            <option value="Lulus UN">Lulus UN</option>
+                            <option value="Pindah Sekolah">Pindah Sekolah</option>
+                            <option value="Mengundurkan Diri">Mengundurkan Diri</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div
+                        style="background:#fef9c3;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:0.78rem;color:#92400e;">
+                        ⚠️ Siswa akan dipindahkan ke data alumni dan dilepas dari kelas aktif.
+                    </div>
+
+                    <div
+                        style="display:flex;justify-content:flex-end;gap:10px;padding-top:16px;border-top:1px solid #f3f4f6;">
+                        <button type="button" onclick="tutupModalLuluskan()"
+                            style="padding:9px 20px;border-radius:10px;border:1.5px solid #e5e7eb;background:white;font-size:0.82rem;font-weight:700;color:#6b7280;cursor:pointer;font-family:inherit;">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            style="padding:9px 22px;border-radius:10px;border:none;background:linear-gradient(135deg,#8b5cf6,#7c3aed);font-size:0.82rem;font-weight:700;color:white;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px;">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Luluskan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     {{-- ══════════════ MODAL IMPORT ══════════════ --}}
     <div id="modalImport" class="modal-overlay" onclick="if(event.target===this)tutupModal()">
         <div class="modal-box">
-
             <div
                 style="padding:22px 26px 18px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;">
                 <div>
@@ -400,10 +671,7 @@
                     </svg>
                 </button>
             </div>
-
             <div style="padding:22px 26px;">
-
-                {{-- Download Template --}}
                 <a href="{{ route('siswa.template.download') }}"
                     style="display:flex;align-items:center;gap:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:14px;padding:14px 16px;text-decoration:none;margin-bottom:16px;transition:background .15s;"
                     onmouseover="this.style.background='#d1fae5'" onmouseout="this.style.background='#ecfdf5'">
@@ -425,19 +693,18 @@
                         .xlsx</div>
                 </a>
 
-                {{-- Divider --}}
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
                     <div style="flex:1;height:1px;background:#f3f4f6;"></div>
                     <span style="font-size:0.7rem;color:#9ca3af;font-weight:600;">ATAU UPLOAD FILE</span>
                     <div style="flex:1;height:1px;background:#f3f4f6;"></div>
                 </div>
 
-                {{-- Form Upload --}}
                 <form action="{{ route('siswa.import') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div id="dropZone"
                         style="border:2px dashed #c7d2fe;border-radius:14px;padding:28px 20px;text-align:center;cursor:pointer;background:#f9fafb;position:relative;transition:all .2s;"
                         onclick="document.getElementById('fileImport').click()"
+                        ondragenter="event.preventDefault();this.style.background='#eef2ff';this.style.borderColor='#6366f1';"
                         ondragover="event.preventDefault();this.style.background='#eef2ff';this.style.borderColor='#6366f1';"
                         ondragleave="this.style.background='#f9fafb';this.style.borderColor='#c7d2fe';"
                         ondrop="handleDrop(event)">
@@ -452,7 +719,6 @@
                             drag & drop file di sini</p>
                         <p style="font-size:0.72rem;color:#9ca3af;margin-top:5px;">.xlsx atau .xls — Maks. 5MB</p>
                     </div>
-
                     <div
                         style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #f3f4f6;">
                         <button type="button" onclick="tutupModal()"
@@ -474,7 +740,111 @@
         </div>
     </div>
 
+    {{-- ══════════════ MODAL TAMBAH KELAS ══════════════ --}}
+    <div id="modalTambahKelas" class="modal-overlay" onclick="if(event.target===this)tutupModalKelas()">
+        <div class="modal-box">
+            <div
+                style="padding:22px 26px 18px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                    <h2 style="font-size:1.05rem;font-weight:800;color:#1e1b4b;margin:0;">Tambah Kelas Baru</h2>
+                    <p style="font-size:0.72rem;color:#9ca3af;margin-top:4px;">Isi data kelas yang akan ditambahkan</p>
+                </div>
+                <button onclick="tutupModalKelas()"
+                    style="width:34px;height:34px;border-radius:10px;border:1px solid #f3f4f6;background:#f9fafb;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#9ca3af;">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div style="padding:22px 26px;">
+                <form action="{{ route('kelas.store') }}" method="POST">
+                    @csrf
+                    <div style="margin-bottom:14px;">
+                        <label
+                            style="display:block;font-size:0.75rem;font-weight:700;color:#374151;margin-bottom:6px;">Nama
+                            Kelas <span style="color:#ef4444;">*</span></label>
+                        <input type="text" name="nama_kelas" required placeholder="Contoh: XII RPL 1"
+                            style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.85rem;font-family:inherit;outline:none;box-sizing:border-box;"
+                            onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e5e7eb'">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                        <div>
+                            <label
+                                style="display:block;font-size:0.75rem;font-weight:700;color:#374151;margin-bottom:6px;">Tingkat</label>
+                            <select name="tingkat"
+                                style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.85rem;font-family:inherit;outline:none;background:white;box-sizing:border-box;"
+                                onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e5e7eb'">
+                                <option value="">-- Pilih --</option>
+                                <option value="X">X</option>
+                                <option value="XI">XI</option>
+                                <option value="XII">XII</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label
+                                style="display:block;font-size:0.75rem;font-weight:700;color:#374151;margin-bottom:6px;">Jurusan</label>
+                            <input type="text" name="jurusan" placeholder="Contoh: RPL"
+                                style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.85rem;font-family:inherit;outline:none;box-sizing:border-box;"
+                                onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e5e7eb'">
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                        <div>
+                            <label
+                                style="display:block;font-size:0.75rem;font-weight:700;color:#374151;margin-bottom:6px;">Tahun
+                                Ajaran</label>
+                            <input type="number" name="tahun_ajaran" placeholder="Contoh: 2025" min="2000"
+                                max="2099"
+                                style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.85rem;font-family:inherit;outline:none;box-sizing:border-box;"
+                                onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e5e7eb'">
+                        </div>
+                        <div>
+                            <label
+                                style="display:block;font-size:0.75rem;font-weight:700;color:#374151;margin-bottom:6px;">Semester</label>
+                            <select name="semester"
+                                style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.85rem;font-family:inherit;outline:none;background:white;box-sizing:border-box;"
+                                onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e5e7eb'">
+                                <option value="ganjil">Ganjil</option>
+                                <option value="genap">Genap</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:20px;">
+                        <label
+                            style="display:block;font-size:0.75rem;font-weight:700;color:#374151;margin-bottom:6px;">Wali
+                            Kelas</label>
+                        <select name="wali_kelas_id"
+                            style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.85rem;font-family:inherit;outline:none;background:white;box-sizing:border-box;"
+                            onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e5e7eb'">
+                            <option value="">-- Tanpa Wali Kelas --</option>
+                            @foreach ($guru as $g)
+                                <option value="{{ $g->id }}">{{ $g->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div
+                        style="display:flex;justify-content:flex-end;gap:10px;padding-top:16px;border-top:1px solid #f3f4f6;">
+                        <button type="button" onclick="tutupModalKelas()"
+                            style="padding:9px 20px;border-radius:10px;border:1.5px solid #e5e7eb;background:white;font-size:0.82rem;font-weight:700;color:#6b7280;cursor:pointer;font-family:inherit;">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            style="padding:9px 22px;border-radius:10px;border:none;background:linear-gradient(135deg,#8b5cf6,#6366f1);font-size:0.82rem;font-weight:700;color:white;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px;">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Simpan Kelas
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // ── Modal Import ──
         function tutupModal() {
             document.getElementById('modalImport').classList.remove('open');
             document.getElementById('fileImport').value = '';
@@ -501,18 +871,50 @@
 
         function handleDrop(e) {
             e.preventDefault();
+            e.stopPropagation();
             document.getElementById('dropZone').style.background = '#f9fafb';
             document.getElementById('dropZone').style.borderColor = '#c7d2fe';
-            const file = e.dataTransfer.files[0];
-            if (file && (file.name.endsWith('.xlsx') || file.name.endsWith('.xls'))) {
-                const input = document.getElementById('fileImport');
+            const files = e.dataTransfer.files;
+            if (!files || files.length === 0) return;
+            const file = files[0];
+            if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+                alert('File harus berformat .xlsx atau .xls');
+                return;
+            }
+            const input = document.getElementById('fileImport');
+            try {
                 const dt = new DataTransfer();
                 dt.items.add(file);
                 input.files = dt.files;
-                showFileName(input);
+            } catch (err) {
+                console.error(err);
             }
+            document.getElementById('uploadText').textContent = '✅ ' + file.name;
+            document.getElementById('uploadText').style.color = '#059669';
+            document.getElementById('uploadIcon').style.stroke = '#059669';
+            const btn = document.getElementById('btnImport');
+            btn.style.opacity = '1';
+            btn.style.pointerEvents = 'auto';
+            btn.disabled = false;
         }
 
+        // ── Modal Tambah Kelas ──
+        function tutupModalKelas() {
+            document.getElementById('modalTambahKelas').classList.remove('open');
+        }
+
+        // ── Modal Luluskan ──
+        function bukaModalLuluskan(siswaId, namaSiswa) {
+            document.getElementById('formLuluskan').action = '/siswa/' + siswaId + '/luluskan';
+            document.getElementById('modalLuluskanNama').textContent = namaSiswa;
+            document.getElementById('modalLuluskan').classList.add('open');
+        }
+
+        function tutupModalLuluskan() {
+            document.getElementById('modalLuluskan').classList.remove('open');
+        }
+
+        // ── Search ──
         function cariSiswa() {
             const q = document.getElementById('searchSiswa').value.toLowerCase();
             document.querySelectorAll('#tableSiswa tr').forEach(row => {

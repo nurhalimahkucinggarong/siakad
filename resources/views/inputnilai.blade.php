@@ -29,7 +29,6 @@
             padding: 28px 24px 56px;
         }
 
-        /* Header */
         .eyebrow {
             font-size: .68rem;
             font-weight: 700;
@@ -54,7 +53,6 @@
             margin-bottom: 20px;
         }
 
-        /* Info panel */
         .info-panel {
             background: var(--white);
             border: 1px solid var(--border);
@@ -95,7 +93,6 @@
             flex-shrink: 0;
         }
 
-        /* Toolbar */
         .toolbar {
             display: flex;
             align-items: center;
@@ -160,7 +157,6 @@
             background: var(--indigo-l);
         }
 
-        /* Pertemuan selector */
         .pem-sel-wrap {
             display: flex;
             align-items: center;
@@ -185,7 +181,6 @@
             cursor: pointer;
         }
 
-        /* Search */
         .search-wrap {
             position: relative;
         }
@@ -218,7 +213,6 @@
             border-color: var(--indigo);
         }
 
-        /* Table */
         .table-panel {
             background: var(--white);
             border: 1px solid var(--border);
@@ -321,6 +315,12 @@
             color: var(--indigo-d);
         }
 
+        .nilai-input:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            background: #f3f4f6;
+        }
+
         .nilai-input::-webkit-inner-spin-button,
         .nilai-input::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -365,7 +365,6 @@
             color: var(--ink-3);
         }
 
-        /* Simpan bar */
         .simpan-bar {
             background: var(--white);
             border: 1px solid var(--border);
@@ -389,7 +388,6 @@
             color: var(--indigo);
         }
 
-        /* Alert */
         .alert-success {
             display: flex;
             align-items: center;
@@ -402,6 +400,20 @@
             font-size: .82rem;
             font-weight: 600;
             color: #065f46;
+        }
+
+        .readonly-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: .82rem;
+            font-weight: 600;
+            color: #4338ca;
         }
     </style>
 
@@ -432,6 +444,36 @@
             </div>
         @endif
 
+        {{-- ============================================================
+             Tentukan hak akses satu kali di sini
+             - $canEdit  : boleh input & simpan nilai (hanya guru)
+             - $readOnly : hanya lihat, tidak bisa ubah
+        ============================================================ --}}
+        @php
+            $canEdit = auth()->user()->hasRole('guru');
+            $readOnly = !$canEdit;
+
+            $readOnlyLabel = match (true) {
+                auth()->user()->hasRole('kepala_sekolah') => 'Kepala Sekolah',
+                auth()->user()->hasRole('admin') => 'Admin',
+                auth()->user()->hasRole('wali_kelas') => 'Wali Kelas',
+                default => 'Viewer',
+            };
+        @endphp
+
+        {{-- Banner read-only --}}
+        @if ($readOnly)
+            <div class="readonly-banner">
+                <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Anda masuk sebagai <strong>&nbsp;{{ $readOnlyLabel }}&nbsp;</strong>
+                — hanya dapat melihat data nilai, tidak dapat mengubah.
+            </div>
+        @endif
+
         {{-- Info panel --}}
         <div class="info-panel">
             <div class="info-chip">
@@ -441,7 +483,7 @@
             <div class="info-div"></div>
             <div class="info-chip">
                 <span class="ic-label">Mata Pelajaran</span>
-                <span class="ic-val">{{ $pembelajaran->mataPelajaran->nama ?? '-' }}</span>
+                <span class="ic-val">{{ $pembelajaran->mataPelajaran->nama_mapel ?? '-' }}</span>
             </div>
             <div class="info-div"></div>
             <div class="info-chip">
@@ -462,7 +504,6 @@
 
         {{-- Toolbar --}}
         <div class="toolbar">
-            {{-- Pertemuan selector --}}
             <form method="GET" action="{{ route('raport.guru.input', $pembelajaran->id) }}" id="formPertemuan">
                 <div class="pem-sel-wrap">
                     <svg style="width:14px;height:14px;stroke:var(--indigo);fill:none;stroke-width:2;" viewBox="0 0 24 24">
@@ -479,8 +520,7 @@
                 </div>
             </form>
 
-
-            <div style="display:flex; align-items:center; gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">
                 <div class="search-wrap">
                     <svg viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8" />
@@ -489,10 +529,12 @@
                     <input type="text" class="search-input" placeholder="Cari nama siswa..."
                         oninput="filterSiswa(this.value)">
                 </div>
+
+                {{-- Tombol Export PDF untuk semua role --}}
                 <a href="{{ route('raport.guru.nilaiguru_pdf', ['id' => $pembelajaran->id, 'pertemuan' => $jmlPertemuan, 'semester' => $semester]) }}"
                     target="_blank" class="btn"
                     style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;
-                   box-shadow:0 4px 12px rgba(239,68,68,.35);gap:7px;">
+                          box-shadow:0 4px 12px rgba(239,68,68,.35);gap:7px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -506,7 +548,7 @@
             </div>
         </div>
 
-        {{-- Form nilai --}}
+        {{-- Tabel nilai --}}
         @if ($siswas->isEmpty())
             <div class="table-panel" style="padding:56px 20px;text-align:center;color:var(--ink-3);">
                 <svg width="48" height="48" fill="none" stroke="#c7d2fe" viewBox="0 0 24 24" stroke-width="1.25"
@@ -569,29 +611,38 @@
                                         <td class="td-pad">
                                             <div class="siswa-name">{{ $s->nama_lengkap }}</div>
                                         </td>
+
                                         @for ($p = 1; $p <= $jmlPertemuan; $p++)
                                             <td>
                                                 <input type="number" class="nilai-input pt-inp"
-                                                    name="nilai[{{ $s->id }}][pertemuan][{{ $p }}]"
+                                                    @if ($canEdit) name="nilai[{{ $s->id }}][pertemuan][{{ $p }}]" @endif
                                                     min="0" max="100" step="0.1"
                                                     value="{{ $pertemuan[$p] ?? '' }}" placeholder="—"
-                                                    oninput="hitung({{ $i }})"
-                                                    data-row="{{ $i }}">
+                                                    oninput="hitung({{ $i }})" data-row="{{ $i }}"
+                                                    @if ($readOnly) disabled @endif>
                                             </td>
                                         @endfor
+
                                         <td class="td-rata" id="rata-{{ $i }}">{{ $rataP ?? '—' }}</td>
+
                                         <td>
                                             <input type="number" class="nilai-input uts-inp"
-                                                name="nilai[{{ $s->id }}][uts]" min="0" max="100"
-                                                step="0.1" value="{{ $uts ?? '' }}" placeholder="—"
-                                                oninput="hitung({{ $i }})" data-row="{{ $i }}">
+                                                @if ($canEdit) name="nilai[{{ $s->id }}][uts]" @endif
+                                                min="0" max="100" step="0.1"
+                                                value="{{ $uts ?? '' }}" placeholder="—"
+                                                oninput="hitung({{ $i }})" data-row="{{ $i }}"
+                                                @if ($readOnly) disabled @endif>
                                         </td>
+
                                         <td>
                                             <input type="number" class="nilai-input pas-inp"
-                                                name="nilai[{{ $s->id }}][pas]" min="0" max="100"
-                                                step="0.1" value="{{ $pas ?? '' }}" placeholder="—"
-                                                oninput="hitung({{ $i }})" data-row="{{ $i }}">
+                                                @if ($canEdit) name="nilai[{{ $s->id }}][pas]" @endif
+                                                min="0" max="100" step="0.1"
+                                                value="{{ $pas ?? '' }}" placeholder="—"
+                                                oninput="hitung({{ $i }})" data-row="{{ $i }}"
+                                                @if ($readOnly) disabled @endif>
                                         </td>
+
                                         <td class="td-akhir {{ $kelasA }}" id="akhir-{{ $i }}">
                                             {{ $akhir ?? '—' }}
                                         </td>
@@ -612,15 +663,17 @@
                         <span style="color:#dc2626;font-weight:700;">■</span> Kurang (&lt;60)
                     </div>
                     <div style="display:flex;gap:10px;">
-                        <button type="reset" class="btn btn-ghost">Reset</button>
-                        <button type="submit" class="btn btn-primary">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
-                                <polyline points="17 21 17 13 7 13 7 21" />
-                                <polyline points="7 3 7 8 15 8" />
-                            </svg>
-                            Simpan Nilai
-                        </button>
+                        @if ($canEdit)
+                            <button type="reset" class="btn btn-ghost">Reset</button>
+                            <button type="submit" class="btn btn-primary">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+                                    <polyline points="17 21 17 13 7 13 7 21" />
+                                    <polyline points="7 3 7 8 15 8" />
+                                </svg>
+                                Simpan Nilai
+                            </button>
+                        @endif
                     </div>
                 </div>
             </form>

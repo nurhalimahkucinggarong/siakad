@@ -13,12 +13,16 @@ class GuruExport implements FromCollection, WithHeadings, WithMapping, WithStyle
 {
     public function collection()
     {
-        return Guru::all();
+        return Guru::orderBy('nama')->get();
     }
 
     public function headings(): array
     {
-        return ['No', 'Kode', 'Nama', 'NPYP', 'Email', 'Jabatan', 'Pelajaran', 'Alamat', 'No Telp', 'Jenis Kelamin'];
+        return [
+            'No', 'Kode', 'Nama', 'NPYP', 'Jabatan',
+            'Jenis Kelamin', 'Pendidikan', 'Tempat Lahir', 'Tanggal Lahir',
+            'Tanggal Mulai Kerja', 'Email', 'No Telp', 'Alamat', 'Keterangan',
+        ];
     }
 
     protected int $no = 1;
@@ -30,12 +34,16 @@ class GuruExport implements FromCollection, WithHeadings, WithMapping, WithStyle
             $guru->kode,
             $guru->nama,
             $guru->npyp,
-            $guru->email,
             $guru->jabatan,
-            $guru->pelajaran,
-            $guru->alamat,
-            $guru->no_telp,
             $guru->jenis_kelamin,
+            $guru->pendidikan,
+            $guru->tempat_lahir,
+            $guru->tanggal_lahir,
+            $guru->tanggal_mulai_kerja,
+            $guru->email,
+            $guru->no_telp,
+            $guru->alamat,
+            $guru->keterangan,
         ];
     }
 

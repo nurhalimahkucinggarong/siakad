@@ -12,29 +12,67 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class RaportGuruController extends Controller
 {
-    /**
-     * Halaman utama raport — pilih pembelajaran
-     */
+    private function getKelasSaya()
+    {
+        $user = auth()->user();
+        if ($user->role !== 'wali_kelas') return null;
+        return Kelas::where('wali_kelas_id', $user->guru_id)->first();
+    }
+
     public function index(Request $request)
     {
-        $pembelajaranList = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
-            ->when($request->semester, fn($q) => $q->where('semester', $request->semester))
-            ->when($request->kelas_id, fn($q) => $q->where('kelas_id', $request->kelas_id))
-            ->orderBy('kelas_id')
-            ->get();
+        $user        = auth()->user();
+        $isGuru      = $user->hasRole('guru');
+        $isWaliMurid = $user->hasRole('wali_murid');
+        $kelasSaya   = $this->getKelasSaya();
 
-        $kelasList = Kelas::orderBy('nama_kelas')->get();
+        $query = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
+            ->when($request->semester, fn($q) => $q->where('semester', $request->semester))
+            ->orderBy('kelas_id');
+
+        if ($isGuru) {
+            $guruLogin = \App\Models\Guru::where('email', $user->email)->first();
+            $query->where('guru_id', $guruLogin?->id);
+
+        } elseif ($isWaliMurid) {
+            $anakSaya = Siswa::where('id', $user->siswa_id)->first();
+            if ($anakSaya) {
+                $query->where('kelas_id', $anakSaya->kelas_id);
+            } else {
+                $query->whereRaw('1=0');
+            }
+
+        } elseif ($kelasSaya) {
+            $query->where('kelas_id', $kelasSaya->id);
+
+        } else {
+            $query->when($request->kelas_id, fn($q) => $q->where('kelas_id', $request->kelas_id));
+        }
+
+        $pembelajaranList = $query->get();
+
+        $kelasList = $kelasSaya
+            ? Kelas::where('id', $kelasSaya->id)->get()
+            : Kelas::orderBy('nama_kelas')->get();
 
         return view('raportguru', compact('pembelajaranList', 'kelasList'));
     }
 
-    /**
-     * Halaman input nilai — berdasarkan pembelajaran_id
-     */
     public function inputNilai(Request $request, $pembelajaranId)
     {
         $pembelajaran = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
             ->findOrFail($pembelajaranId);
+
+        $user        = auth()->user();
+        $isGuru      = $user->hasRole('guru');
+        $isWaliMurid = $user->hasRole('wali_murid');
+
+        if ($isGuru) {
+            $guruLogin = \App\Models\Guru::where('email', $user->email)->first();
+            if ($pembelajaran->guru_id !== $guruLogin?->id) {
+                abort(403, 'Anda tidak memiliki akses ke pembelajaran ini.');
+            }
+        }
 
         $semester    = $pembelajaran->semester;
         $tahunAjaran = $pembelajaran->tahun_ajaran;
@@ -42,9 +80,20 @@ class RaportGuruController extends Controller
         $mapelId     = $pembelajaran->mata_pelajaran_id;
         $guruId      = $pembelajaran->guru_id;
 
-        $siswas = Siswa::whereHas('kelas', fn($q) => $q->where('kelas.id', $kelasId))
-            ->orderBy('nama_lengkap')
-            ->get();
+        if ($isWaliMurid) {
+            $siswas = Siswa::where('id', $user->siswa_id)
+                ->whereHas('kelas', fn($q) => $q->where('kelas.id', $kelasId))
+                ->orderBy('nama_lengkap')
+                ->get();
+
+            if ($siswas->isEmpty()) {
+                abort(403, 'Anda tidak memiliki anak di kelas ini.');
+            }
+        } else {
+            $siswas = Siswa::whereHas('kelas', fn($q) => $q->where('kelas.id', $kelasId))
+                ->orderBy('nama_lengkap')
+                ->get();
+        }
 
         $jmlPertemuan = (int) $request->get('pertemuan', 5);
 
@@ -55,41 +104,48 @@ class RaportGuruController extends Controller
             ->keyBy('siswa_id');
 
         return view('inputnilai', compact(
-            'pembelajaran',
-            'siswas',
-            'nilaiMap',
-            'jmlPertemuan',
-            'semester',
-            'tahunAjaran',
-            'kelasId',
-            'mapelId',
-            'guruId'
+            'pembelajaran', 'siswas', 'nilaiMap', 'jmlPertemuan',
+            'semester', 'tahunAjaran', 'kelasId', 'mapelId', 'guruId'
         ));
     }
 
-    /**
-     * Simpan / update nilai
-     */
     public function simpan(Request $request)
     {
+        if (auth()->user()->hasRole('kepala_sekolah')) {
+        abort(403, 'Anda tidak memiliki akses untuk menyimpan nilai.');
+    }
         $request->validate([
             'pembelajaran_id' => 'required|exists:pembelajaran,id',
             'nilai'           => 'required|array',
         ]);
 
         $pembelajaran = Pembelajaran::findOrFail($request->pembelajaran_id);
-        $kelasId      = $pembelajaran->kelas_id;
-        $mapelId      = $pembelajaran->mata_pelajaran_id;
-        $guruId       = $pembelajaran->guru_id;
-        $semester     = $pembelajaran->semester;
-        $tahunAjaran  = $pembelajaran->tahun_ajaran;
+
+        $user   = auth()->user();
+        $isGuru = $user->hasRole('guru');
+
+        if ($isGuru) {
+            $guruLogin = \App\Models\Guru::where('email', $user->email)->first();
+            if ($pembelajaran->guru_id !== $guruLogin?->id) {
+                abort(403, 'Anda tidak memiliki akses ke pembelajaran ini.');
+            }
+        }
+
+        // Wali murid tidak boleh simpan nilai
+        if ($user->hasRole('wali_murid')) {
+            abort(403, 'Anda tidak memiliki akses untuk menyimpan nilai.');
+        }
+
+        $kelasId     = $pembelajaran->kelas_id;
+        $mapelId     = $pembelajaran->mata_pelajaran_id;
+        $guruId      = $pembelajaran->guru_id;
+        $semester    = $pembelajaran->semester;
+        $tahunAjaran = $pembelajaran->tahun_ajaran;
 
         foreach ($request->nilai as $siswaId => $data) {
             $pertemuan = $data['pertemuan'] ?? [];
             $vals      = array_filter($pertemuan, fn($v) => $v !== null && $v !== '');
-            $rata      = count($vals) > 0
-                ? round(array_sum($vals) / count($vals), 2)
-                : null;
+            $rata      = count($vals) > 0 ? round(array_sum($vals) / count($vals), 2) : null;
 
             $uts = isset($data['uts']) && $data['uts'] !== '' ? (float) $data['uts'] : null;
             $pas = isset($data['pas']) && $data['pas'] !== '' ? (float) $data['pas'] : null;
@@ -128,27 +184,40 @@ class RaportGuruController extends Controller
             ->with('success', 'Nilai berhasil disimpan!');
     }
 
-    /**
-     * Export PDF nilai siswa
-     */
     public function exportPdf(Request $request, $id)
     {
         $pembelajaran = Pembelajaran::with(['kelas', 'mataPelajaran', 'guru'])
             ->findOrFail($id);
 
-        // Ambil dari data pembelajaran, bukan dari request
+        $user        = auth()->user();
+        $isWaliMurid = $user->hasRole('wali_murid');
+        $kelasSaya   = $this->getKelasSaya();
+
+        if ($kelasSaya && $pembelajaran->kelas_id !== $kelasSaya->id) {
+            abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+        }
+
         $semester     = $pembelajaran->semester;
         $tahunAjaran  = $pembelajaran->tahun_ajaran;
         $kelasId      = $pembelajaran->kelas_id;
         $mapelId      = $pembelajaran->mata_pelajaran_id;
         $jmlPertemuan = (int) $request->get('pertemuan', 5);
 
-        // Sama persis dengan query di inputNilai
-        $siswas = Siswa::whereHas('kelas', fn($q) => $q->where('kelas.id', $kelasId))
-            ->orderBy('nama_lengkap')
-            ->get();
+        if ($isWaliMurid) {
+            $siswas = Siswa::where('id', $user->siswa_id)
+                ->whereHas('kelas', fn($q) => $q->where('kelas.id', $kelasId))
+                ->orderBy('nama_lengkap')
+                ->get();
 
-        // Sama persis dengan query di inputNilai — pakai NilaiGuru bukan Nilai
+            if ($siswas->isEmpty()) {
+                abort(403, 'Anda tidak memiliki anak di kelas ini.');
+            }
+        } else {
+            $siswas = Siswa::whereHas('kelas', fn($q) => $q->where('kelas.id', $kelasId))
+                ->orderBy('nama_lengkap')
+                ->get();
+        }
+
         $nilaiMap = NilaiGuru::where('kelas_id', $kelasId)
             ->where('mapel_id', $mapelId)
             ->where('semester', $semester)
@@ -157,15 +226,9 @@ class RaportGuruController extends Controller
 
         $tahunPelajaran = $tahunAjaran ?? '2025 / 2026';
 
-        // View tanpa folder: resources/views/nilaiguru_pdf.blade.php
         $pdf = Pdf::loadView('cetaknilaisiswa_guru', compact(
-            'pembelajaran',
-            'siswas',
-            'nilaiMap',
-            'jmlPertemuan',
-            'semester',
-            'tahunPelajaran'
-        ))->setPaper([0, 0, 609.45, 935.43], 'portrait'); // F4
+            'pembelajaran', 'siswas', 'nilaiMap', 'jmlPertemuan', 'semester', 'tahunPelajaran'
+        ))->setPaper([0, 0, 609.45, 935.43], 'portrait');
 
         $filename = 'Nilai_'
             . str_replace(' ', '_', $pembelajaran->kelas->nama_kelas ?? 'kelas')

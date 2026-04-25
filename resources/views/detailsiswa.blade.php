@@ -105,40 +105,43 @@
                     </svg>
                     Kembali
                 </a>
-
-                {{-- Edit --}}
-                <button id="btn-edit" onclick="toggleEdit()"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-yellow-400 to-orange-400 text-white text-sm font-semibold hover:shadow-md transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                    </svg>
-                    <span id="btn-edit-label">Edit Data</span>
-                </button>
-
-                {{-- Cetak PDF --}}
-                <a href="{{ route('siswa.export.pdf.single', $siswa->id) }}" target="_blank"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-400 to-rose-500 text-white text-sm font-semibold hover:shadow-md transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Cetak PDF
-                </a>
-
-                {{-- Hapus --}}
-                <form action="{{ route('siswa.destroy', $siswa->id) }}" method="POST"
-                    onsubmit="return confirm('Hapus data siswa {{ $siswa->nama_lengkap }}? Tindakan ini tidak dapat dibatalkan.')">
-                    @csrf @method('DELETE')
-                    <button type="submit"
-                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-semibold hover:shadow-md transition">
+                @hasanyrole('admin|wali_kelas')
+                    {{-- Edit --}}
+                    <button id="btn-edit" onclick="toggleEdit()"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-yellow-400 to-orange-400 text-white text-sm font-semibold hover:shadow-md transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                         </svg>
-                        Hapus
+                        <span id="btn-edit-label">Edit Data</span>
                     </button>
-                </form>
+                @endhasanyrole
+                @hasanyrole('admin|wali_kelas|kepala_sekolah')
+                    {{-- Cetak PDF --}}
+                    <a href="{{ route('siswa.export.pdf.single', $siswa->id) }}" target="_blank"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-400 to-rose-500 text-white text-sm font-semibold hover:shadow-md transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Cetak PDF
+                    </a>
+                @endhasanyrole
+                @hasanyrole('admin|wali_kelas')
+                    {{-- Hapus --}}
+                    <form action="{{ route('siswa.destroy', $siswa->id) }}" method="POST"
+                        onsubmit="return confirm('Hapus data siswa {{ $siswa->nama_lengkap }}? Tindakan ini tidak dapat dibatalkan.')">
+                        @csrf @method('DELETE')
+                        <button type="submit"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-semibold hover:shadow-md transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Hapus
+                        </button>
+                    </form>
+                @endhasanyrole
             </div>
         </div>
 
@@ -321,11 +324,11 @@
                         <div class="section-card">
                             <div class="section-title">Diterima di Sekolah Ini</div>
                             <label class="field-label">Di Kelas</label>
-                            <select name="di_kelas" class="input-field">
+                            <select name="kelas_id" class="input-field">
                                 <option value="">-- Pilih Kelas --</option>
                                 @foreach ($kelas as $k)
-                                    <option value="{{ $k->nama_kelas }}"
-                                        {{ $siswa->di_kelas == $k->nama_kelas ? 'selected' : '' }}>
+                                    <option value="{{ $k->id }}"
+                                        {{ $siswa->kelas_id == $k->id ? 'selected' : '' }}>
                                         {{ $k->nama_kelas }} - {{ $k->jurusan }} ({{ $k->tahun_ajaran }})
                                     </option>
                                 @endforeach

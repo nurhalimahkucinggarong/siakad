@@ -42,7 +42,10 @@ return new class extends Migration
     $table->string('lama_belajar');
     $table->string('dari_sekolah')->nullable();
     $table->string('alasan_pindah')->nullable();
-    $table->string('di_kelas');
+    $table->foreignId('kelas_id')
+      ->nullable()
+      ->constrained('kelas')
+      ->nullOnDelete();
     $table->string('bidang_keahlian');
     $table->string('program_keahlian');
     $table->string('jurusan');

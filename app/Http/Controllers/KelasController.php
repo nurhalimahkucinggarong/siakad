@@ -5,27 +5,40 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Kelas;
 use App\Models\Guru;
-use App\Models\MataPelajaran;
+use App\Models\Siswa;
 
 class KelasController extends Controller
 {
     public function index()
-    {
-        $kelas = Kelas::with(['waliKelas', 'mataPelajarans'])
-                      ->withCount('siswas')
-                      ->orderByRaw("FIELD(tingkat,'X','XI','XII')")
-                      ->orderBy('nama_kelas')
-                      ->get();
+{
+    $user = auth()->user();
 
-        return view('kelas.index', compact('kelas'));
+    $query = Kelas::with('siswa') // ✅ ganti withCount ke with agar blade bisa pakai ->count()
+                  ->orderByRaw("FIELD(tingkat,'X','XI','XII')")
+                  ->orderBy('nama_kelas');
+
+    if ($user->role === 'wali_kelas') {
+        $query->where('wali_kelas_id', $user->guru_id);
     }
+
+    $kelas = $query->get();
+
+    if ($user->role === 'wali_kelas') {
+        $kelasIds = $kelas->pluck('id'); // ✅ gunakan $kelas yang sudah difilter, bukan query baru
+        $siswa = Siswa::whereIn('kelas_id', $kelasIds)->get();
+    } else {
+        $siswa = Siswa::all();
+    }
+
+    $guru = Guru::orderBy('nama')->get();
+
+    return view('datasiswa', compact('kelas', 'guru', 'siswa'));
+}
 
     public function create()
     {
-        $guruList  = Guru::orderBy('nama')->get();
-        $mapelList = MataPelajaran::orderBy('nama')->get();
-
-        return view('kelas.create', compact('guruList', 'mapelList'));
+        $guruList = Guru::orderBy('nama')->get();
+        return view('kelas.create', compact('guruList'));
     }
 
     public function store(Request $request)
@@ -37,11 +50,6 @@ class KelasController extends Controller
             'wali_kelas_id' => 'nullable|exists:guru,id',
             'tahun_ajaran'  => 'nullable|digits:4',
             'semester'      => 'required|in:ganjil,genap',
-            'mapel_ids'     => 'nullable|array',
-            'mapel_ids.*'   => 'exists:mata_pelajarans,id',
-        ], [
-            'nama_kelas.required' => 'Nama kelas wajib diisi.',
-            'nama_kelas.unique'   => 'Nama kelas sudah ada.',
         ]);
 
         $kelas = Kelas::create($request->only([
@@ -49,35 +57,47 @@ class KelasController extends Controller
             'wali_kelas_id', 'tahun_ajaran', 'semester',
         ]));
 
-        // Simpan relasi mata pelajaran ke pivot
-        if ($request->filled('mapel_ids')) {
-            $kelas->mataPelajarans()->sync($request->mapel_ids);
-        }
-
-        return redirect()->route('kelas.index')
+        return redirect()->route('siswa.index')
                          ->with('success', 'Kelas ' . $kelas->nama_kelas . ' berhasil ditambahkan.');
     }
 
     public function show(string $id)
     {
-        $kelas = Kelas::with(['waliKelas', 'mataPelajarans', 'siswas'])
-                      ->findOrFail($id);
+        $kelas = Kelas::with(['waliKelas', 'siswa'])->findOrFail($id);
+
+        // 🔐 Proteksi
+        if (auth()->user()->role === 'wali_kelas') {
+            if ($kelas->wali_kelas_id != auth()->user()->guru_id) {
+                abort(403, 'Akses ditolak');
+            }
+        }
 
         return view('kelas.show', compact('kelas'));
     }
 
     public function edit(string $id)
     {
-        $kelas     = Kelas::with('mataPelajarans')->findOrFail($id);
-        $guruList  = Guru::orderBy('nama')->get();
-        $mapelList = MataPelajaran::orderBy('nama')->get();
+        $kelas = Kelas::findOrFail($id);
 
-        return view('kelas.edit', compact('kelas', 'guruList', 'mapelList'));
+        if (auth()->user()->role === 'wali_kelas') {
+            if ($kelas->wali_kelas_id != auth()->user()->guru_id) {
+                abort(403);
+            }
+        }
+
+        $guruList = Guru::orderBy('nama')->get();
+        return view('kelas.edit', compact('kelas', 'guruList'));
     }
 
     public function update(Request $request, string $id)
     {
         $kelas = Kelas::findOrFail($id);
+
+        if (auth()->user()->role === 'wali_kelas') {
+            if ($kelas->wali_kelas_id != auth()->user()->guru_id) {
+                abort(403);
+            }
+        }
 
         $request->validate([
             'nama_kelas'    => 'required|unique:kelas,nama_kelas,' . $id,
@@ -86,8 +106,6 @@ class KelasController extends Controller
             'wali_kelas_id' => 'nullable|exists:guru,id',
             'tahun_ajaran'  => 'nullable|digits:4',
             'semester'      => 'required|in:ganjil,genap',
-            'mapel_ids'     => 'nullable|array',
-            'mapel_ids.*'   => 'exists:mata_pelajarans,id',
         ]);
 
         $kelas->update($request->only([
@@ -95,20 +113,24 @@ class KelasController extends Controller
             'wali_kelas_id', 'tahun_ajaran', 'semester',
         ]));
 
-        // Sync mata pelajaran (hapus lama, tambah baru)
-        $kelas->mataPelajarans()->sync($request->mapel_ids ?? []);
-
-        return redirect()->route('kelas.index')
+        return redirect()->route('siswa.index')
                          ->with('success', 'Kelas ' . $kelas->nama_kelas . ' berhasil diupdate.');
     }
 
     public function destroy(string $id)
     {
         $kelas = Kelas::findOrFail($id);
-        $kelas->mataPelajarans()->detach();
+
+        if (auth()->user()->role === 'wali_kelas') {
+            if ($kelas->wali_kelas_id != auth()->user()->guru_id) {
+                abort(403);
+            }
+        }
+
+        $namaKelas = $kelas->nama_kelas;
         $kelas->delete();
 
-        return redirect()->route('kelas.index')
-                         ->with('success', 'Kelas berhasil dihapus.');
+        return redirect()->route('siswa.index')
+                         ->with('success', 'Kelas ' . $namaKelas . ' berhasil dihapus.');
     }
 }

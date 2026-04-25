@@ -6,25 +6,14 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /*
-    |------------------------------------------------------------------
-    | Update tabel rapor_guru
-    | Menyesuaikan format raport SMK (per gambar):
-    |   - KKM per mapel
-    |   - Nilai Pengetahuan (angka + predikat + deskripsi)
-    |   - Nilai Keterampilan (angka + predikat + deskripsi)
-    |   - Sikap (catatan oleh guru mapel)
-    |
-    | Jalankan: php artisan migrate
-    |------------------------------------------------------------------
-    */
+    
     public function up(): void
     {
         // Buat tabel rapor_guru baru jika belum ada
         if (!Schema::hasTable('rapor_guru')) {
             Schema::create('rapor_guru', function (Blueprint $table) {
                 $table->id();
-                table->foreignId('siswa_id')->constrained('siswa')->onDelete('cascade');
+                $table->foreignId('siswa_id')->constrained('siswa')->cascadeOnDelete();
                 $table->foreignId('pembelajaran_id')->constrained('pembelajaran')->onDelete('cascade');
                 $table->foreignId('mata_pelajaran_id')->constrained('mata_pelajaran')->onDelete('cascade');
 

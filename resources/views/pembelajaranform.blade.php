@@ -57,7 +57,7 @@
         }
 
         .section-title::before {
-            content: '';
+
             width: 4px;
             height: 18px;
             background: linear-gradient(180deg, #3b82f6, #6366f1);
@@ -124,16 +124,127 @@
                 </select>
 
                 {{-- Mata Pelajaran --}}
+                {{-- Mata Pelajaran --}}
                 <label class="field-label">Mata Pelajaran <span class="text-red-500">*</span></label>
-                <select name="mata_pelajaran_id" class="input-field" required>
-                    <option value="">— Pilih Mata Pelajaran —</option>
-                    @foreach ($mapelList as $m)
-                        <option value="{{ $m->id }}"
-                            {{ old('mata_pelajaran_id', $pembelajaran->mata_pelajaran_id ?? '') == $m->id ? 'selected' : '' }}>
-                            {{ $m->nama }}
-                        </option>
-                    @endforeach
-                </select>
+                <div style="display:flex;gap:8px;align-items:flex-start;">
+                    <select name="mata_pelajaran_id" id="selectMapel" class="input-field" required
+                        style="margin-bottom:0;flex:1;">
+                        <option value="">— Pilih Mata Pelajaran —</option>
+                        @foreach ($mapelList as $m)
+                            <option value="{{ $m->id }}"
+                                {{ old('mata_pelajaran_id', $pembelajaran->mata_pelajaran_id ?? '') == $m->id ? 'selected' : '' }}>
+                                {{ $m->nama_mapel }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <button type="button" onclick="document.getElementById('modalTambahMapel').classList.add('show')"
+                        style="flex-shrink:0;padding:11px 14px;background:linear-gradient(135deg,#6366f1,#3b82f6);
+        color:white;border:none;border-radius:10px;font-size:.82rem;font-weight:700;
+        cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;
+        box-shadow:0 4px 12px rgba(99,102,241,.3);transition:all .2s;"
+                        onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform=''">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M12 4v16m8-8H4" />
+                        </svg>
+                        Mapel Baru
+                    </button>
+                </div>
+                <div style="margin-bottom:16px;"></div>
+
+                {{-- Modal Tambah Mapel Baru --}}
+                <div id="modalTambahMapel"
+                    style="display:none;position:fixed;inset:0;z-index:200;align-items:center;
+    justify-content:center;background:rgba(15,23,42,.5);backdrop-filter:blur(6px);"
+                    onclick="if(event.target===this)this.classList.remove('show')">
+                    <div
+                        style="background:white;border-radius:18px;width:100%;max-width:480px;margin:16px;
+        box-shadow:0 32px 80px rgba(0,0,0,.2);overflow:hidden;animation:mIn .3s cubic-bezier(.16,1,.3,1);">
+                        <div
+                            style="padding:16px 22px;background:linear-gradient(135deg,#1e1b4b,#312e81);
+            display:flex;align-items:center;justify-content:space-between;">
+                            <div>
+                                <div style="font-size:.95rem;font-weight:800;color:white;">Tambah Mata Pelajaran Baru</div>
+                                <div style="font-size:.72rem;color:rgba(255,255,255,.55);margin-top:2px;">
+                                    Mapel baru akan langsung tersedia di dropdown
+                                </div>
+                            </div>
+                            <button onclick="document.getElementById('modalTambahMapel').classList.remove('show')"
+                                style="width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.2);
+                background:rgba(255,255,255,.1);color:white;cursor:pointer;font-size:16px;
+                display:flex;align-items:center;justify-content:center;">✕</button>
+                        </div>
+                        <div style="padding:22px 24px;display:flex;flex-direction:column;gap:14px;">
+                            <div>
+                                <label
+                                    style="font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;
+                    letter-spacing:.06em;display:block;margin-bottom:5px;">Nama
+                                    Mata Pelajaran *</label>
+                                <input type="text" id="nm_nama" placeholder="cth: Matematika Wajib"
+                                    style="width:100%;padding:10px 13px;border:1.5px solid #e0e7ff;border-radius:9px;
+                    font-size:.84rem;font-family:inherit;color:#1e1b4b;background:#f9fafb;outline:none;">
+                            </div>
+                            <div>
+                                <label
+                                    style="font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;
+        letter-spacing:.06em;display:block;margin-bottom:5px;">Kode
+                                    Mapel</label>
+                                <input type="text" id="nm_kode" placeholder="cth: MP-A01"
+                                    style="width:100%;padding:10px 13px;border:1.5px solid #e0e7ff;border-radius:9px;
+        font-size:.84rem;font-family:inherit;color:#1e1b4b;background:#f9fafb;outline:none;">
+                            </div>
+                            <div>
+                                <label
+                                    style="font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;
+                    letter-spacing:.06em;display:block;margin-bottom:5px;">Kelompok
+                                    *</label>
+                                <select id="nm_kelompok"
+                                    style="width:100%;padding:10px 13px;border:1.5px solid #e0e7ff;border-radius:9px;
+                    font-size:.84rem;font-family:inherit;color:#1e1b4b;background:#f9fafb;outline:none;">
+                                    <option value="">— Pilih —</option>
+                                    <option value="A. Muatan Nasional">A. Muatan Nasional</option>
+                                    <option value="B. Muatan Kewilayahan">B. Muatan Kewilayahan</option>
+                                    <option value="C1. Dasar Bidang Keahlian">C1. Dasar Bidang Keahlian</option>
+                                    <option value="C2. Dasar Program Keahlian">C2. Dasar Program Keahlian</option>
+                                    <option value="C3. Kompetensi Keahlian">C3. Kompetensi Keahlian</option>
+                                </select>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div>
+                                    <label
+                                        style="font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;
+                        letter-spacing:.06em;display:block;margin-bottom:5px;">KKM</label>
+                                    <input type="number" id="nm_kkm" value="70" min="0" max="100"
+                                        style="width:100%;padding:10px 13px;border:1.5px solid #e0e7ff;border-radius:9px;
+                        font-size:.84rem;font-family:inherit;color:#1e1b4b;background:#f9fafb;outline:none;">
+                                </div>
+                                <div>
+                                    <label
+                                        style="font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;
+                        letter-spacing:.06em;display:block;margin-bottom:5px;">Jam/Minggu</label>
+                                    <input type="number" id="nm_jam" value="2" min="1" max="20"
+                                        style="width:100%;padding:10px 13px;border:1.5px solid #e0e7ff;border-radius:9px;
+                        font-size:.84rem;font-family:inherit;color:#1e1b4b;background:#f9fafb;outline:none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            style="padding:14px 24px 20px;border-top:1px solid #f3f4f6;
+            display:flex;justify-content:flex-end;gap:10px;">
+                            <button onclick="document.getElementById('modalTambahMapel').classList.remove('show')"
+                                style="padding:9px 18px;border-radius:10px;border:1.5px solid #e5e7eb;background:white;
+                font-size:.8rem;font-weight:600;color:#374151;cursor:pointer;font-family:inherit;">
+                                Batal
+                            </button>
+                            <button onclick="simpanMapelBaru()"
+                                style="padding:9px 22px;border-radius:10px;border:none;
+                background:linear-gradient(135deg,#10b981,#059669);font-size:.8rem;font-weight:700;
+                color:white;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(16,185,129,.3);">
+                                Simpan & Pilih
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
                 {{-- Guru --}}
                 <label class="field-label">Guru <span class="text-red-500">*</span></label>
@@ -182,4 +293,86 @@
             </div>
         </form>
     </div>
+    <style>
+        @keyframes mIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #modalTambahMapel.show {
+            display: flex !important;
+        }
+    </style>
+
+    <script>
+        function simpanMapelBaru() {
+            const nama = document.getElementById('nm_nama').value.trim();
+            const kode = document.getElementById('nm_kode').value.trim();
+            const kelompok = document.getElementById('nm_kelompok').value;
+            const kkm = document.getElementById('nm_kkm').value || 70;
+            const jam = document.getElementById('nm_jam').value || 2;
+
+            if (!nama) {
+                alert('Nama mata pelajaran wajib diisi.');
+                return;
+            }
+            if (!kelompok) {
+                alert('Kelompok wajib dipilih.');
+                return;
+            }
+
+            fetch('{{ route('mapel.store') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        nama,
+                        kode,
+                        kelompok,
+                        kkm,
+                        jam
+                    }),
+                })
+                .then(r => r.text().then(text => {
+                    if (!r.ok) throw new Error('Status ' + r.status + ': ' + text.substring(0, 300));
+                    try {
+                        return JSON.parse(text);
+                    } catch (e) {
+                        throw new Error('Bukan JSON: ' + text.substring(0, 300));
+                    }
+                }))
+                .then(res => {
+                    if (res.success) {
+                        // Tambah ke dropdown & langsung pilih
+                        const sel = document.getElementById('selectMapel');
+                        const opt = new Option(res.mapel.nama_mapel ?? res.mapel.nama, res.mapel.id, true, true);
+                        sel.appendChild(opt);
+                        sel.value = res.mapel.id;
+
+                        // Reset & tutup modal
+                        document.getElementById('nm_nama').value = '';
+                        document.getElementById('nm_kode').value = '';
+                        document.getElementById('nm_kelompok').value = '';
+                        document.getElementById('nm_kkm').value = 70;
+                        document.getElementById('nm_jam').value = 2;
+                        document.getElementById('modalTambahMapel').classList.remove('show');
+
+                        alert('✅ "' + (res.mapel.nama_mapel ?? res.mapel.nama) + '" berhasil ditambahkan!');
+                    } else {
+                        alert(res.message ?? 'Gagal menyimpan.');
+                    }
+                })
+                .catch(err => alert('Error: ' + err.message));
+        }
+    </script>
 @endsection

@@ -13,100 +13,74 @@
 
         body {
             font-family: 'DejaVu Sans', sans-serif;
-            font-size: 10px;
-            color: #1a1a2e;
+            font-size: 9px;
+            color: #000;
             background: #fff;
-            margin: 3mm;
+            margin: 8mm 10mm;
             padding: 0;
         }
 
         /* ── JUDUL ── */
         .doc-title {
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .doc-title h1 {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
-            color: #1e1b4b;
-            letter-spacing: 1.5px;
+            letter-spacing: 1px;
             text-transform: uppercase;
         }
 
         .doc-title h2 {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
-            color: #1e3a8a;
             margin-top: 2px;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
         }
 
-        .doc-title .underline {
-            width: 80px;
-            border-bottom: 2.5px solid #1e3a8a;
-            margin: 4px auto 0;
+        .doc-title .garis {
+            border-bottom: 1.5px solid #000;
+            margin-top: 6px;
         }
 
-        /* ── INFO STRIP ── */
-        .info-strip {
-            width: 100%;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 4px;
-            padding: 5px 10px;
+        /* ── INFO ── */
+        .info-row {
             margin-bottom: 8px;
+            font-size: 8.5px;
         }
 
-        .info-strip td {
-            font-size: 9px;
-            color: #1e40af;
-            padding-right: 20px;
+        .info-row table {
+            width: 100%;
         }
 
-        .info-strip td strong {
-            color: #1e1b4b;
+        .info-row td {
+            padding: 1px 0;
+        }
+
+        .info-row td:last-child {
+            text-align: right;
         }
 
         /* ── TABLE ── */
         table.data-table {
             width: 100%;
             border-collapse: collapse;
+            margin-bottom: 14px;
         }
 
-        table.data-table thead tr {
-            background: #1e3a8a;
+        table.data-table th,
+        table.data-table td {
+            border: 1px solid #000;
+            padding: 5px 7px;
+            font-size: 8.5px;
+            vertical-align: middle;
         }
 
         table.data-table thead th {
-            padding: 7px 7px;
-            color: #ffffff;
-            font-size: 9px;
             font-weight: 700;
-            letter-spacing: 0.4px;
-            text-align: left;
-            border: 1px solid #1e40af;
-        }
-
-        table.data-table thead th.center {
             text-align: center;
-        }
-
-        table.data-table tbody tr:nth-child(even) {
-            background: #f0f4ff;
-        }
-
-        table.data-table tbody tr:nth-child(odd) {
-            background: #ffffff;
-        }
-
-        table.data-table tbody td {
-            padding: 6px 7px;
-            font-size: 9px;
-            border: 1px solid #e2e8f0;
-            vertical-align: top;
-            color: #1f2937;
+            background: #fff;
         }
 
         table.data-table tbody td.center {
@@ -115,124 +89,68 @@
 
         table.data-table tbody td.mono {
             font-family: 'DejaVu Sans Mono', monospace;
-            font-size: 8.5px;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 2px 6px;
-            border-radius: 3px;
             font-size: 8px;
-            font-weight: 700;
-            margin: 1px 1px 1px 0;
-        }
-
-        .badge-jabatan {
-            background: #dbeafe;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
-        }
-
-        .badge-mapel {
-            background: #ede9fe;
-            color: #5b21b6;
-            border: 1px solid #ddd6fe;
         }
 
         /* ── FOOTER ── */
-        .doc-footer {
-            margin-top: 14px;
-        }
-
-        .footer-top {
+        .footer-wrap {
             display: table;
             width: 100%;
-            margin-bottom: 10px;
+            margin-top: 10px;
         }
 
         .footer-left {
             display: table-cell;
             vertical-align: top;
             width: 60%;
-        }
-
-        .summary-box {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 4px;
-            padding: 7px 10px;
-            font-size: 9px;
-            color: #374151;
-            display: inline-block;
-        }
-
-        .summary-box .row {
-            margin-bottom: 2px;
-        }
-
-        .summary-box .row:last-child {
-            margin-bottom: 0;
-        }
-
-        .summary-box strong {
-            color: #1e3a8a;
+            font-size: 8px;
         }
 
         .footer-right {
             display: table-cell;
             vertical-align: top;
             width: 40%;
-            text-align: right;
-        }
-
-        .ttd-box {
-            display: inline-block;
             text-align: center;
-            width: 170px;
+            font-size: 8.5px;
         }
 
-        .ttd-box .ttd-place {
-            font-size: 9px;
-            color: #374151;
-            margin-bottom: 1px;
+        .ttd-place {
+            margin-bottom: 2px;
         }
 
         .ttd-space {
-            height: 50px;
+            height: 46px;
         }
 
         .ttd-line {
-            border-bottom: 1px solid #374151;
-            width: 140px;
+            border-bottom: 1px solid #000;
+            width: 130px;
             margin: 0 auto;
         }
 
         .ttd-name {
-            font-size: 9px;
             font-weight: 700;
-            color: #1e1b4b;
-            margin-top: 4px;
+            margin-top: 3px;
+            font-size: 8.5px;
         }
 
         .ttd-nip {
-            font-size: 8.5px;
-            color: #6b7280;
+            font-size: 8px;
+            color: #333;
             margin-top: 1px;
         }
 
-        .footer-bottom {
-            border-top: 1px solid #e2e8f0;
-            padding-top: 5px;
+        .footer-note {
+            border-top: 1px solid #000;
+            padding-top: 4px;
+            margin-top: 10px;
+            font-size: 7.5px;
+            color: #555;
             display: table;
             width: 100%;
         }
 
-        .footer-bottom td {
-            font-size: 8px;
-            color: #9ca3af;
-        }
-
-        .footer-bottom .right {
+        .footer-note td:last-child {
             text-align: right;
         }
     </style>
@@ -244,32 +162,37 @@
     <div class="doc-title">
         <h1>SMKS Al-Muhajirin</h1>
         <h2>Daftar Data Guru</h2>
-        <div class="underline"></div>
+        <div class="garis"></div>
     </div>
 
-    {{-- INFO STRIP --}}
-    <table class="info-strip" cellpadding="0" cellspacing="0">
-        <tr>
-            <td>Tahun Akademik:
-                <strong>{{ \Carbon\Carbon::now()->year }}/{{ \Carbon\Carbon::now()->addYear()->year }}</strong></td>
-            <td>Total Guru: <strong>{{ $guru->count() }} Orang</strong></td>
-            <td>Tanggal Cetak: <strong>{{ \Carbon\Carbon::now()->translatedFormat('d F Y, H:i') }} WIB</strong></td>
-        </tr>
-    </table>
+    {{-- INFO --}}
+    <div class="info-row">
+        <table cellpadding="0" cellspacing="0">
+            <tr>
+                <td>Tahun Akademik:
+                    <strong>{{ \Carbon\Carbon::now()->year }}/{{ \Carbon\Carbon::now()->addYear()->year }}</strong>
+                </td>
+                <td>Total Guru: <strong>{{ $guru->count() }} Orang</strong></td>
+                <td>Tanggal Cetak: <strong>{{ \Carbon\Carbon::now()->translatedFormat('d F Y, H:i') }} WIB</strong></td>
+            </tr>
+        </table>
+    </div>
 
-    {{-- TABEL --}}
+    {{-- TABEL BAGIAN 1 --}}
     <table class="data-table" cellpadding="0" cellspacing="0">
         <thead>
             <tr>
-                <th class="center" width="3%">No</th>
+                <th width="3%">No</th>
                 <th width="7%">Kode</th>
-                <th width="16%">Nama Guru</th>
-                <th width="10%">NPYP</th>
+                <th width="20%">Nama Guru</th>
+                <th width="11%">NPYP</th>
                 <th width="10%">Jabatan</th>
-                <th width="6%">JK</th>
-                <th width="17%">Email</th>
-                <th width="13%">No. Telp</th>
-                <th width="18%">Mata Pelajaran</th>
+                <th width="4%">JK</th>
+                <th width="8%">Pendidikan</th>
+                <th width="10%">Mulai Kerja</th>
+                <th width="18%">Email</th>
+                <th width="10%">No. Telp</th>
+                <th width="9%">Keterangan</th>
             </tr>
         </thead>
         <tbody>
@@ -277,59 +200,74 @@
                 <tr>
                     <td class="center">{{ $index + 1 }}</td>
                     <td class="mono">{{ $g->kode ?? '-' }}</td>
-                    <td style="font-weight:700;">{{ $g->nama }}</td>
+                    <td>{{ $g->nama }}</td>
                     <td class="mono">{{ $g->npyp ?? '-' }}</td>
-                    <td><span class="badge badge-jabatan">{{ $g->jabatan ?? '-' }}</span></td>
-                    <td class="center">{{ $g->jenis_kelamin ?? '-' }}</td>
-                    <td>{{ $g->email ?? '-' }}</td>
-                    <td class="mono">{{ $g->no_telp ?? '-' }}</td>
-                    <td>
-                        @forelse($g->mataPelajarans as $m)
-                            <span class="badge badge-mapel">{{ $m->nama }}</span>
-                        @empty
-                            <span style="color:#9ca3af;">—</span>
-                        @endforelse
+                    <td class="center">{{ $g->jabatan ?? '-' }}</td>
+                    <td class="center">{{ $g->jenis_kelamin === 'laki-laki' ? 'L' : 'P' }}</td>
+                    <td class="center">{{ $g->pendidikan ?? '-' }}</td>
+                    <td class="center">
+                        {{ $g->tanggal_mulai_kerja ? \Carbon\Carbon::parse($g->tanggal_mulai_kerja)->format('d/m/Y') : '-' }}
                     </td>
+                    <td class="mono">{{ $g->email ?? '-' }}</td>
+                    <td class="mono">{{ $g->no_telp ?? '-' }}</td>
+                    <td>{{ $g->keterangan ?? '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" style="text-align:center;padding:16px;color:#9ca3af;">
-                        Belum ada data guru.
+                    <td colspan="11" class="center" style="padding:14px;color:#555;">Belum ada data guru.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    {{-- TABEL BAGIAN 2: Data Lahir & Alamat --}}
+    <table class="data-table" cellpadding="0" cellspacing="0">
+        <thead>
+            <tr>
+                <th width="3%">No</th>
+                <th width="25%">Nama Guru</th>
+                <th width="18%">Tempat Lahir</th>
+                <th width="13%">Tanggal Lahir</th>
+                <th width="41%">Alamat</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($guru as $index => $g)
+                <tr>
+                    <td class="center">{{ $index + 1 }}</td>
+                    <td>{{ $g->nama }}</td>
+                    <td>{{ $g->tempat_lahir ?? '-' }}</td>
+                    <td class="center">
+                        {{ $g->tanggal_lahir ? \Carbon\Carbon::parse($g->tanggal_lahir)->format('d/m/Y') : '-' }}
                     </td>
+                    <td>{{ $g->alamat ?? '-' }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" class="center" style="padding:14px;color:#555;">Belum ada data guru.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
     {{-- FOOTER --}}
-    <div class="doc-footer">
-        <table class="footer-top" cellpadding="0" cellspacing="0">
-            <tr>
-                <td class="footer-left" valign="top">
-                    <div class="summary-box">
-                        <div class="row">Total guru terdaftar: <strong>{{ $guru->count() }} orang</strong></div>
-                        <div class="row">Digenerate otomatis oleh Sistem Informasi Akademik (SIAKAD).</div>
-                    </div>
-                </td>
-                <td class="footer-right" valign="top">
-                    <div class="ttd-box">
-                        <div class="ttd-place">{{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</div>
-                        <div class="ttd-place">Kepala Sekolah,</div>
-                        <div class="ttd-space"></div>
-                        <div class="ttd-line"></div>
-                        <div class="ttd-name">______________________</div>
-                        <div class="ttd-nip">NIP. __________________</div>
-                    </div>
-                </td>
-            </tr>
-        </table>
-        <table class="footer-bottom" cellpadding="0" cellspacing="0">
-            <tr>
-                <td>* Dokumen ini diterbitkan resmi &mdash; tidak memerlukan stempel basah.</td>
-                <td class="right">Halaman 1 dari 1</td>
-            </tr>
-        </table>
+    <div class="footer-wrap">
+        <div class="footer-left">
+            Total guru terdaftar: <strong>{{ $guru->count() }} orang</strong><br>
+            Digenerate otomatis oleh Sistem Informasi Akademik (SIAKAD).
+        </div>
+        <div class="footer-right">
+            <div class="ttd-place">{{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</div>
+            <div class="ttd-place">Kepala Sekolah,</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-line"></div>
+            <div class="ttd-nip">NIP. __________________</div>
+        </div>
     </div>
+
+    <table class="footer-note" cellpadding="0" cellspacing="0">
+
+    </table>
 
 </body>
 

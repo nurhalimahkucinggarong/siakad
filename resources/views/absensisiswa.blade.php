@@ -127,7 +127,7 @@
             @forelse($pembelajaranList as $p)
                 <div class="mapel-card">
                     <span class="mc-kelas">{{ $p->kelas->nama_kelas ?? '-' }}</span>
-                    <div class="mc-mapel">{{ $p->mataPelajaran->nama ?? '-' }}</div>
+                    <div class="mc-mapel">{{ $p->mataPelajaran->nama_mapel ?? '-' }}</div>
                     <div class="mc-guru">👨‍🏫 {{ $p->guru->nama ?? '-' }}</div>
                     <div class="mc-footer">
                         <a href="{{ route('absensi.siswa.form', $p->id) }}" class="mc-btn">Isi Absensi</a>

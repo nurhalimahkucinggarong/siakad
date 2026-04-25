@@ -115,6 +115,16 @@ class LoginController extends Controller
      */
     private function redirectByRole(User $user): RedirectResponse
 {
+    if ($user->role === 'wali_murid') {
+        if (!$user->siswa_id) {
+            Auth::logout();
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Akun Anda belum terhubung dengan data siswa.']);
+        }
+    
+    
+    }
     return redirect()->route('dashboard.index');
 }
     }
+

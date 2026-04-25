@@ -177,43 +177,44 @@
                         <input type="search" id="searchGuru" placeholder="Cari guru..." oninput="cariGuru(this.value)"
                             class="pl-9 pr-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-400 bg-gray-50 w-48">
                     </div>
+                    @hasanyrole('admin|kepala_sekolah')
+                        {{-- Tambah Guru --}}
+                        <a href="{{ route('guru.create') }}"
+                            class="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Tambah Data Guru
+                        </a>
+                        {{-- Export PDF --}}
+                        <a href="{{ route('export.pdf') }}"
+                            class="btn-red inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            Export PDF
+                        </a>
+                        {{-- Export Excel --}}
+                        <a href="{{ route('guru.export') }}"
+                            class="btn-green inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Export Excel
+                        </a>
 
-                    {{-- Tambah Guru --}}
-                    <a href="{{ route('guru.create') }}"
-                        class="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Tambah Data Guru
-                    </a>
-                    {{-- Export PDF --}}
-                    <a href="{{ route('export.pdf') }}"
-                        class="btn-red inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                        </svg>
-                        Export PDF
-                    </a>
-                    {{-- Export Excel --}}
-                    <a href="{{ route('guru.export') }}"
-                        class="btn-green inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                        Export Excel
-                    </a>
-
-                    {{-- Import Excel --}}
-                    <button onclick="document.getElementById('modalImportGuru').classList.add('show')"
-                        class="btn-blue inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                        </svg>
-                        Import Excel
-                    </button>
+                        {{-- Import Excel --}}
+                        <button onclick="document.getElementById('modalImportGuru').classList.add('show')"
+                            class="btn-blue inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            Import Excel
+                        </button>
+                    @endhasanyrole
                 </div>
             </div>
 
@@ -230,7 +231,9 @@
                             <th class="px-4 py-3 font-semibold">Email</th>
                             <th class="px-4 py-3 font-semibold">Alamat</th>
                             <th class="px-4 py-3 font-semibold">Mata Pelajaran</th>
-                            <th class="px-4 py-3 font-semibold">Aksi</th>
+                            @hasanyrole('admin|kepala_sekolah')
+                                <th class="px-4 py-3 font-semibold">Aksi</th>
+                            @endhasanyrole
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100" id="tableBody">
@@ -248,51 +251,53 @@
                                 <td class="px-4 py-3 text-gray-600 text-xs max-w-xs truncate">{{ $g->alamat }}</td>
                                 <td class="px-4 py-3">
                                     <div class="flex flex-wrap gap-1">
-                                        @forelse($g->mataPelajarans as $m)
+                                        @forelse($g->mataPelajaran as $m)
                                             <span
-                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">{{ $m->nama }}</span>
+                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">{{ $m->nama_mapel }}</span>
                                         @empty
                                             <span class="text-gray-400 text-xs">—</span>
                                         @endforelse
                                     </div>
                                 </td>
-                                <td class="px-4 py-3">
-                                    <div class="flex items-center gap-3">
-                                        <a href="{{ route('guru.show', $g->id) }}"
-                                            class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-semibold text-xs hover:underline">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                            </svg>
-                                            Detail
-                                        </a>
-                                        <a href="{{ route('guru.edit', $g->id) }}"
-                                            class="inline-flex items-center gap-1 text-yellow-600 hover:text-yellow-800 font-semibold text-xs hover:underline">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                            </svg>
-                                            Edit
-                                        </a>
-                                        <form action="{{ route('guru.destroy', $g->id) }}" method="POST"
-                                            onsubmit="return confirm('Hapus data guru {{ $g->nama }}?')">
-                                            @csrf @method('DELETE')
-                                            <button type="submit"
-                                                class="inline-flex items-center gap-1 text-red-500 hover:text-red-700 font-semibold text-xs hover:underline">
+                                @hasanyrole('admin|kepala_sekolah')
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center gap-3">
+                                            <a href="{{ route('guru.show', $g->id) }}"
+                                                class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-semibold text-xs hover:underline">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                 </svg>
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                                Detail
+                                            </a>
+                                            <a href="{{ route('guru.edit', $g->id) }}"
+                                                class="inline-flex items-center gap-1 text-yellow-600 hover:text-yellow-800 font-semibold text-xs hover:underline">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                                </svg>
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('guru.destroy', $g->id) }}" method="POST"
+                                                onsubmit="return confirm('Hapus data guru {{ $g->nama }}?')">
+                                                @csrf @method('DELETE')
+                                                <button type="submit"
+                                                    class="inline-flex items-center gap-1 text-red-500 hover:text-red-700 font-semibold text-xs hover:underline">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                @endhasanyrole
                             </tr>
                         @empty
                             <tr>

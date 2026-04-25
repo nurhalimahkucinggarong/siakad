@@ -607,6 +607,7 @@
             {{-- Body --}}
             <div class="profil-body">
 
+
                 {{-- Nama & Tombol Edit --}}
                 <div class="profil-name-row">
                     <div>
@@ -619,13 +620,30 @@
                             {{ ucfirst(str_replace('_', ' ', Auth::user()->role ?? 'Administrator')) }}
                         </div>
                     </div>
-                    <button class="btn-edit" onclick="openModal()">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                        Edit Profil
-                    </button>
+
+                    {{-- Tombol aksi --}}
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+
+                        @if (in_array(Auth::user()->role, ['admin', 'kepala_sekolah']))
+                            <a href="{{ route('kelolaakses.index') }}" class="btn-edit"
+                                style="background:linear-gradient(135deg,#0f766e,#0d9488);">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                Kelola User
+                            </a>
+                        @endif
+
+                        <button class="btn-edit" onclick="openModal()">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            Edit Profil
+                        </button>
+
+                    </div>
                 </div>
 
                 {{-- Informasi Akun --}}
